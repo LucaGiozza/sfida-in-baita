@@ -1,0 +1,62 @@
+@implements IDisposable
+@inject GameService Game
+
+<div class="scorebar" role="list" aria-label="@(Phase is null ? "Posizioni sul percorso" : "Punti di questo gioco")">
+    @foreach (var team in Game.Game!.Teams)
+    {
+        var score = Value(team.Id);
+        <div class="chip @(team.Id == HighlightTeamId ? "chip-turn" : "")" style="--team:@team.Color" role="listitem" @key="team.Id">
+            <TeamAvatar Team="team" Size="sm" />
+            <span class="chip-text">
+                <span class="chip-name">@team.Name</span>
+                <span class="chip-line">
+                    <span class="chip-score" @key="@($"{team.Id}-{score}")">@score</span>
+                    <span class="chip-unit">@(Phase is null ? (score == 1 ? "casella" : "caselle") : (score == 1 ? "punto" : "punti"))</span>
+                </span>
+            </span>
+            @if (_deltas.TryGetValue(team.Id, out var d))
+            {
+                <span class="chip-delta @(d.Points > 0 ? "up" : "down")" @key="d.Key">@(d.Points > 0 ? "+" : "−")@Math.Abs(d.Points)</span>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string? HighlightTeamId { get; set; }
+
+    /// <summary>Se indicata, mostra i punti fatti in quella fase; altrimenti la casella sul percorso.</summary>
+    [Parameter] public PhaseKey? Phase { get; set; }
+
+    private readonly Dictionary<string, int> _previous = [];
+    private readonly Dictionary<string, (int Points, int Key)> _deltas = [];
+    private int _key;
+
+    private int Value(string teamId) =>
+        Phase is { } p ? Game.Game!.PhaseScoreOf(teamId, p) : Game.Game!.PositionOf(teamId);
+
+    protected override void OnInitialized()
+    {
+        Snapshot(false);
+        Game.Changed += OnChanged;
+    }
+
+    private void Snapshot(bool trackDeltas)
+    {
+        foreach (var team in Game.Game?.Teams ?? [])
+        {
+            var score = Value(team.Id);
+            if (trackDeltas && _previous.TryGetValue(team.Id, out var before) && before != score)
+                _deltas[team.Id] = (score - before, ++_key);
+            _previous[team.Id] = score;
+        }
+    }
+
+    private void OnChanged()
+    {
+        Snapshot(true);
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose() => Game.Changed -= OnChanged;
+}

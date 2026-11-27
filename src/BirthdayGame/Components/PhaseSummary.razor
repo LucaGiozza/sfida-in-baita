@@ -1,0 +1,35 @@
+@inject GameService Game
+@inject ContentService Content
+
+<div class="phase-summary">
+    <h2 class="phase-summary-title">@Title</h2>
+    @if (_engine is not null)
+    {
+        var awarded = _engine.IsAwarded(Phase);
+        <ul class="phase-summary-list">
+            @foreach (var row in _engine.Placements(Phase))
+            {
+                <li style="--team:@row.Team.Color">
+                    <TeamAvatar Team="row.Team" Size="sm" />
+                    <span class="ps-name">@row.Place° · @row.Team.Name</span>
+                    <span class="ps-points">@row.Points @(row.Points == 1 ? "punto" : "punti")</span>
+                    <span class="ps-total">@(row.Steps > 0 ? $"+{row.Steps}" : "0")</span>
+                </li>
+            }
+        </ul>
+        <p class="ps-note">@(awarded ? "Caselle già assegnate sul percorso." : "A destra le caselle guadagnate: le pedine avanzano nella schermata del percorso.")</p>
+    }
+</div>
+
+@code {
+    [Parameter] public PhaseKey Phase { get; set; }
+    [Parameter] public string Title { get; set; } = "Gioco concluso";
+
+    private PathEngine? _engine;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var path = await Content.PathAsync();
+        if (path.Value is not null) _engine = new PathEngine(Game.Game!, path.Value, Game.Seen, Game.Festeggiati);
+    }
+}

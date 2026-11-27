@@ -1,0 +1,113 @@
+@page "/"
+@inject GameService Game
+@inject NavigationManager Nav
+
+<PageTitle>Sfida in baita</PageTitle>
+
+@if (!Game.Loaded)
+{
+    <Loading />
+}
+else
+{
+    <div class="shell home">
+        <main class="shell-main home-main">
+            <section class="home-hero">
+                <div class="marquee">
+                    <h1 class="home-title">Sfida<br />in baita</h1>
+                </div>
+                <p class="home-sub">Il quiz a squadre del compleanno</p>
+            </section>
+
+            <section class="home-actions">
+                @if (Game.LoadWarning is not null)
+                {
+                    <p class="notice notice-warn">@Game.LoadWarning</p>
+                }
+
+                @if (Game.HasGame)
+                {
+                    var g = Game.Game!;
+                    <div class="resume-card">
+                        <div class="resume-teams">
+                            @foreach (var row in g.Ranking())
+                            {
+                                <span class="resume-team" style="--team:@row.Team.Color">
+                                    <TeamAvatar Team="row.Team" Size="sm" />
+                                    <span>@row.Team.Name</span>
+                                    <strong>@row.Score</strong>
+                                </span>
+                            }
+                        </div>
+                        <p class="resume-meta">Salvata @FormatWhen(g.UpdatedAt) · @Progress(g)</p>
+                        <button class="btn btn-primary btn-xl" @onclick="Resume">Riprendi la partita</button>
+                    </div>
+                    <button class="btn btn-ghost" @onclick="() => _confirmNew = true">Nuova partita</button>
+                }
+                else
+                {
+                    <button class="btn btn-primary btn-xl" @onclick="NewGame">Nuova partita</button>
+                }
+
+                <button class="btn btn-ghost" @onclick='() => Nav.NavigateTo("domande")'>Domande sui festeggiati (@Game.Festeggiati.Count(q => !string.IsNullOrWhiteSpace(q.Question)))</button>
+
+                <label class="btn btn-ghost file-btn">
+                    Carica un backup
+                    <InputFile accept=".json,application/json" OnChange="Import" />
+                </label>
+                @if (_importError is not null)
+                {
+                    <p class="notice notice-error">@_importError</p>
+                }
+            </section>
+        </main>
+    </div>
+
+    <ConfirmDialog Visible="_confirmNew" Title="Iniziare una nuova partita?"
+                   Message="La partita attuale verrà sostituita. Ne resta una copia di sicurezza sul tablet, ma ti conviene prima esportare un backup."
+                   ConfirmText="Nuova partita" Danger="true"
+                   OnConfirm="NewGame" OnCancel="() => _confirmNew = false" />
+}
+
+@code {
+    private bool _confirmNew;
+    private string? _importError;
+
+    protected override async Task OnInitializedAsync() => await Game.LoadAsync();
+
+    private void Resume() => Nav.NavigateTo(Game.Game!.Started ? "gioco" : "setup");
+
+    private async Task NewGame()
+    {
+        _confirmNew = false;
+        await Game.NewGameAsync();
+        Nav.NavigateTo("setup");
+    }
+
+    private async Task Import(InputFileChangeEventArgs e)
+    {
+        _importError = null;
+        try
+        {
+            using var stream = e.File.OpenReadStream(maxAllowedSize: 15 * 1024 * 1024);
+            using var reader = new StreamReader(stream);
+            var json = await reader.ReadToEndAsync();
+            _importError = await Game.ImportBackupAsync(json);
+            if (_importError is null && Game.HasGame) Nav.NavigateTo("gioco");
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException)
+        {
+            _importError = "Il file è troppo grande o non leggibile.";
+        }
+    }
+
+    private static string FormatWhen(DateTime at) =>
+        at.Date == DateTime.Today ? $"oggi alle {at:HH:mm}" : $"il {at:dd/MM} alle {at:HH:mm}";
+
+    private static string Progress(GameState g)
+    {
+        if (!g.Started) return "squadre da completare";
+        var done = g.Phases.Count(p => g.StatusOf(p) == PhaseStatus.Completata);
+        return $"{done} giochi su {g.Phases.Count} conclusi";
+    }
+}

@@ -1,0 +1,369 @@
+{
+  // questionsPerTeam: domande per ogni squadra; points: punti per la risposta giusta (anche rubata).
+  // Ogni domanda: quattro opzioni, "correct" è la posizione (0..3) di quella giusta, "detail" compare dopo la risposta.
+  // A ogni partita le domande escono in ordine casuale, prima quelle mai uscite.
+  "questionsPerTeam": 5,
+  "points": 1,
+  "questions": [
+    {
+      "id": "da-01",
+      "question": "In quale paese è vietato tenere un solo porcellino d’India, perché da solo soffrirebbe di solitudine?",
+      "options": [
+        "Danimarca",
+        "Svizzera",
+        "Giappone",
+        "Canada"
+      ],
+      "correct": 1,
+      "detail": "In Svizzera la legge tutela gli animali sociali: porcellini d’India, pappagallini e pesci rossi vanno tenuti almeno in coppia. Esistono perfino agenzie che «affittano» un compagno quando uno dei due muore."
+    },
+    {
+      "id": "da-02",
+      "question": "In quale paese si corre il campionato mondiale di trasporto della moglie, con in palio il peso della moglie in birra?",
+      "options": [
+        "Australia",
+        "Germania",
+        "Finlandia",
+        "Irlanda"
+      ],
+      "correct": 2,
+      "detail": "Si corre ogni estate a Sonkajärvi, su un percorso a ostacoli di 253 metri. La tecnica vincente è la «estone»: lei a testa in giù sulla schiena di lui. Il premio è il peso della moglie in birra."
+    },
+    {
+      "id": "da-03",
+      "question": "In quale paese la cena tradizionale di Natale è il pollo fritto di KFC, da prenotare con settimane di anticipo?",
+      "options": [
+        "Filippine",
+        "Giappone",
+        "Stati Uniti",
+        "Corea del Sud"
+      ],
+      "correct": 1,
+      "detail": "Nel 1974 KFC lanciò la campagna «Kentucky per Natale» in un paese senza tradizioni natalizie proprie. Funzionò così bene che oggi milioni di famiglie prenotano il secchiello con settimane di anticipo."
+    },
+    {
+      "id": "da-04",
+      "question": "In quale paese vivono allo stato brado gli ippopotami discendenti da quelli dello zoo privato di un narcotrafficante?",
+      "options": [
+        "Venezuela",
+        "Colombia",
+        "Brasile",
+        "Messico"
+      ],
+      "correct": 1,
+      "detail": "Pablo Escobar ne importò quattro per il suo zoo privato. Dopo la sua morte furono abbandonati, si sono moltiplicati lungo il fiume Magdalena e oggi sono quasi duecento: la più grande colonia fuori dall’Africa."
+    },
+    {
+      "id": "da-05",
+      "question": "In quale paese si può sposare legalmente una persona morta, con il permesso del presidente?",
+      "options": [
+        "India",
+        "Italia",
+        "Francia",
+        "Russia"
+      ],
+      "correct": 2,
+      "detail": "Il matrimonio postumo esiste dal 1959, dopo il crollo di una diga: De Gaulle permise a una donna di sposare il fidanzato morto nel disastro. Serve l’autorizzazione del presidente e la prova che le nozze erano già decise."
+    },
+    {
+      "id": "da-06",
+      "question": "In quale paese c’è una cittadina dove è «vietato morire», perché nel terreno gelato i corpi non si decompongono?",
+      "options": [
+        "Canada",
+        "Russia",
+        "Norvegia",
+        "Islanda"
+      ],
+      "correct": 2,
+      "detail": "A Longyearbyen, nelle Svalbard, il terreno gelato non lascia decomporre i corpi: negli anni Novanta si scoprì che conservava ancora il virus della spagnola. Da allora chi è gravemente malato viene trasferito sulla terraferma."
+    },
+    {
+      "id": "da-07",
+      "question": "In quale paese un cratere pieno di gas brucia ininterrottamente dal 1971 ed è chiamato «Porta dell’Inferno»?",
+      "options": [
+        "Turkmenistan",
+        "Iran",
+        "Indonesia",
+        "Islanda"
+      ],
+      "correct": 0,
+      "detail": "Nel 1971 dei geologi sovietici perforarono una sacca di gas e il terreno crollò. Diedero fuoco al cratere pensando che si sarebbe spento in pochi giorni: brucia ancora oggi, nel deserto del Karakum."
+    },
+    {
+      "id": "da-08",
+      "question": "In quale paese c’è un villaggio dove le case non hanno porte, perché si crede che un dio punisca i ladri?",
+      "options": [
+        "Thailandia",
+        "Nepal",
+        "Etiopia",
+        "India"
+      ],
+      "correct": 3,
+      "detail": "A Shani Shingnapur gli abitanti credono che il dio Shani punisca all’istante chiunque rubi. Per questo case, negozi e perfino la banca del villaggio sono senza porte o senza serrature."
+    },
+    {
+      "id": "da-09",
+      "question": "In quale paese un treno della metropolitana passa attraverso un condominio, con la fermata al sesto piano?",
+      "options": [
+        "Giappone",
+        "Singapore",
+        "Cina",
+        "Emirati Arabi Uniti"
+      ],
+      "correct": 2,
+      "detail": "A Chongqing, città costruita su colline ripidissime, la linea 2 della monorotaia attraversa un condominio di 19 piani. La stazione di Liziba occupa il sesto, il settimo e l’ottavo piano, isolati acusticamente dagli appartamenti."
+    },
+    {
+      "id": "da-10",
+      "question": "In quale paese un fiume è stato riconosciuto dalla legge come una persona, con diritti propri?",
+      "options": [
+        "Svezia",
+        "Canada",
+        "Nuova Zelanda",
+        "Brasile"
+      ],
+      "correct": 2,
+      "detail": "Dal 2017 il fiume Whanganui è una «persona giuridica», dopo 140 anni di battaglie dei Maori che lo considerano un antenato. Ha due tutori legali che parlano in suo nome: uno nominato dalla tribù, uno dal governo."
+    },
+    {
+      "id": "da-11",
+      "question": "In quale paese un gatto di nome Stubbs è stato sindaco onorario di una cittadina per vent’anni?",
+      "options": [
+        "Stati Uniti",
+        "Australia",
+        "Giappone",
+        "Regno Unito"
+      ],
+      "correct": 0,
+      "detail": "Stubbs fu «eletto» sindaco onorario di Talkeetna, in Alaska, nel 1997, da cittadini scontenti dei candidati umani. Rimase in carica vent’anni, ricevendo i turisti in un emporio e bevendo acqua con erba gatta in un calice."
+    },
+    {
+      "id": "da-12",
+      "question": "In quale paese si può scrivere a Babbo Natale a un indirizzo ufficiale con codice postale H0H 0H0?",
+      "options": [
+        "Finlandia",
+        "Norvegia",
+        "Stati Uniti",
+        "Canada"
+      ],
+      "correct": 3,
+      "detail": "Le poste canadesi hanno riservato a Babbo Natale il codice H0H 0H0, che ricorda la sua risata. Ogni anno migliaia di volontari rispondono a più di un milione di lettere, in decine di lingue."
+    },
+    {
+      "id": "da-13",
+      "question": "In quale paese l’anno ha tredici mesi e il calendario è indietro di sette-otto anni rispetto al nostro?",
+      "options": [
+        "Nepal",
+        "Mongolia",
+        "Etiopia",
+        "Iran"
+      ],
+      "correct": 2,
+      "detail": "Il calendario etiope ha dodici mesi da trenta giorni più un tredicesimo di cinque o sei, e conta gli anni in modo diverso dal nostro. Per questo l’Etiopia ha festeggiato il Duemila nel settembre del 2007."
+    },
+    {
+      "id": "da-14",
+      "question": "In quale paese l’animale nazionale ufficiale è l’unicorno?",
+      "options": [
+        "Irlanda",
+        "Islanda",
+        "Scozia",
+        "Bhutan"
+      ],
+      "correct": 2,
+      "detail": "L’unicorno è l’animale nazionale scozzese dal Medioevo: simbolo di purezza e forza, e nemico naturale del leone, emblema dell’Inghilterra. Nello stemma reale compare ancora, in catene d’oro."
+    },
+    {
+      "id": "da-15",
+      "question": "In quale paese esiste un’isola abitata quasi solo da conigli, che corrono incontro ai turisti?",
+      "options": [
+        "Nuova Zelanda",
+        "Giappone",
+        "Australia",
+        "Grecia"
+      ],
+      "correct": 1,
+      "detail": "Ōkunoshima ospitò una fabbrica segreta di gas tossici, tanto che fu cancellata dalle mappe. Oggi è abitata da centinaia di conigli senza predatori, che corrono incontro ai turisti in cerca di cibo."
+    },
+    {
+      "id": "da-16",
+      "question": "In quale paese ogni anno migliaia di persone si tirano addosso tonnellate di pomodori per puro divertimento?",
+      "options": [
+        "Italia",
+        "Spagna",
+        "Portogallo",
+        "Messico"
+      ],
+      "correct": 1,
+      "detail": "La Tomatina di Buñol nacque nel 1945 da una rissa tra ragazzi vicino a un banco di verdure. Oggi ventimila persone si lanciano oltre cento tonnellate di pomodori maturi in un’ora, poi i pompieri lavano le strade."
+    },
+    {
+      "id": "da-17",
+      "question": "In quale paese la ricchezza nazionale si misura ufficialmente con la «Felicità Interna Lorda»?",
+      "options": [
+        "Danimarca",
+        "Bhutan",
+        "Costa Rica",
+        "Nepal"
+      ],
+      "correct": 1,
+      "detail": "Negli anni Settanta il re dichiarò che la Felicità Interna Lorda conta più del Prodotto Interno Lordo. È scritta nella Costituzione e si misura con sondaggi su salute, tempo libero, comunità e ambiente."
+    },
+    {
+      "id": "da-18",
+      "question": "In quale paese quasi tutti gli abitanti di una cittadina vivono sottoterra per sfuggire al caldo?",
+      "options": [
+        "Australia",
+        "Stati Uniti",
+        "Egitto",
+        "Tunisia"
+      ],
+      "correct": 0,
+      "detail": "A Coober Pedy in estate si superano i 45 gradi, così minatori e famiglie vivono in case scavate nella roccia, dove la temperatura resta sui 23. Sottoterra ci sono anche chiese, alberghi e un campo da golf senza erba."
+    },
+    {
+      "id": "da-19",
+      "question": "In quale paese c’è un villaggio senza strade, dove ci si sposta solo in barca e a piedi?",
+      "options": [
+        "Italia",
+        "Paesi Bassi",
+        "Thailandia",
+        "Bangladesh"
+      ],
+      "correct": 1,
+      "detail": "A Giethoorn le case sorgono su isolette collegate da più di 170 ponticelli di legno. Niente strade nel centro storico: ci si muove in barca lungo i canali, a piedi o in bicicletta."
+    },
+    {
+      "id": "da-20",
+      "question": "In quale paese un temporale quasi perenne scarica fulmini fino a 260 notti all’anno nello stesso punto?",
+      "options": [
+        "Indonesia",
+        "Brasile",
+        "Venezuela",
+        "RD Congo"
+      ],
+      "correct": 2,
+      "detail": "Alla foce del fiume Catatumbo, sul lago di Maracaibo, aria calda e fredda si scontrano quasi ogni notte. Il risultato sono temporali fino a 260 notti l’anno, visibili da centinaia di chilometri: i marinai li usavano come faro."
+    },
+    {
+      "id": "da-21",
+      "question": "In quale paese ogni anno si offre un grande banchetto a migliaia di scimmie, con tavole apparecchiate?",
+      "options": [
+        "Indonesia",
+        "Kenya",
+        "India",
+        "Thailandia"
+      ],
+      "correct": 3,
+      "detail": "A Lopburi le scimmie sono considerate portafortuna. Ogni novembre la città apparecchia per loro tonnellate di frutta, dolci e verdure davanti a un tempio khmer, per ringraziarle dei turisti che attirano."
+    },
+    {
+      "id": "da-22",
+      "question": "In quale paese si è rimasti senza governo per 541 giorni di fila, un record mondiale?",
+      "options": [
+        "Grecia",
+        "Belgio",
+        "Italia",
+        "Libano"
+      ],
+      "correct": 1,
+      "detail": "Tra il 2010 e il 2011 fiamminghi e valloni non riuscirono a formare un governo per 541 giorni. Il paese andò avanti lo stesso, e qualcuno propose scioperi della barba e del sesso per sbloccare i politici."
+    },
+    {
+      "id": "da-23",
+      "question": "In quale paese c’è un isolotto pieno di bambole appese agli alberi, lasciate per placare lo spirito di una bambina?",
+      "options": [
+        "Messico",
+        "Giappone",
+        "Perù",
+        "Filippine"
+      ],
+      "correct": 0,
+      "detail": "Nei canali di Xochimilco un eremita trovò una bambina annegata e cominciò ad appendere bambole per placarne lo spirito. Continuò per cinquant’anni: oggi sull’isola ce ne sono centinaia, rovinate dal tempo."
+    },
+    {
+      "id": "da-24",
+      "question": "In quale paese si trova un paese dal nome di 58 lettere, che comincia con Llanfair?",
+      "options": [
+        "Nuova Zelanda",
+        "Islanda",
+        "Finlandia",
+        "Galles"
+      ],
+      "correct": 3,
+      "detail": "Il nome significa più o meno «chiesa di Santa Maria nella valle del nocciolo bianco, presso il vortice rapido e la chiesa di San Tysilio della grotta rossa». Fu allungato apposta nell’Ottocento per attirare i turisti: ha funzionato."
+    },
+    {
+      "id": "da-25",
+      "question": "In quale paese una colonia di pinguini vive su una spiaggia in mezzo ai bagnanti?",
+      "options": [
+        "Australia",
+        "Argentina",
+        "Cile",
+        "Sudafrica"
+      ],
+      "correct": 3,
+      "detail": "A Boulders Beach, vicino a Città del Capo, vive una colonia di pinguini africani nata da due sole coppie arrivate nel 1982. Oggi sono migliaia e nuotano tranquilli accanto ai bagnanti."
+    },
+    {
+      "id": "da-26",
+      "question": "In quale paese si coltivano angurie a forma di cubo, fatte crescere dentro scatole?",
+      "options": [
+        "Corea del Sud",
+        "Cina",
+        "Paesi Bassi",
+        "Giappone"
+      ],
+      "correct": 3,
+      "detail": "Le inventò un agricoltore negli anni Settanta, facendole crescere dentro scatole di vetro: entrano meglio in frigorifero e non rotolano. Vengono però raccolte acerbe, quindi sono soprattutto regali di lusso da guardare."
+    },
+    {
+      "id": "da-27",
+      "question": "In quale paese i lavori stradali sono stati deviati più volte per non disturbare le rocce dove vivrebbero gli elfi?",
+      "options": [
+        "Scozia",
+        "Islanda",
+        "Irlanda",
+        "Norvegia"
+      ],
+      "correct": 1,
+      "detail": "Secondo i sondaggi molti islandesi non escludono l’esistenza dello huldufólk, il «popolo nascosto». Più di una strada è stata deviata o ritardata per non spostare le rocce in cui si dice che abiti."
+    },
+    {
+      "id": "da-28",
+      "question": "In quale paese esiste un albergo costruito interamente di sale, pavimenti e letti compresi?",
+      "options": [
+        "Giordania",
+        "Polonia",
+        "Cile",
+        "Bolivia"
+      ],
+      "correct": 3,
+      "detail": "Sul Salar de Uyuni, il più grande deserto di sale del mondo, sorgono alberghi costruiti con blocchi di sale: muri, tavoli, letti. Una sola regola per gli ospiti: vietato leccare le pareti."
+    },
+    {
+      "id": "da-29",
+      "question": "In quale paese fino al 2023 un neonato aveva già un anno il giorno della nascita?",
+      "options": [
+        "Giappone",
+        "Vietnam",
+        "Cina",
+        "Corea del Sud"
+      ],
+      "correct": 3,
+      "detail": "Nella tradizione coreana un bambino aveva un anno alla nascita e ne compiva un altro a ogni Capodanno: un nato il 31 dicembre aveva due anni il giorno dopo. Dal 2023 la legge usa l’età internazionale."
+    },
+    {
+      "id": "da-30",
+      "question": "In quale paese ci sono zone di deserto dove non è mai stata registrata una goccia di pioggia?",
+      "options": [
+        "Arabia Saudita",
+        "Australia",
+        "Cile",
+        "Namibia"
+      ],
+      "correct": 2,
+      "detail": "Nel deserto di Atacama alcune stazioni meteo non hanno mai registrato pioggia. È così simile a Marte che la NASA ci prova i suoi rover, e il cielo è così limpido da ospitare i più grandi telescopi del mondo."
+    }
+  ]
+}

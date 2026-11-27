@@ -1,0 +1,244 @@
+@page "/sorteggio"
+@inject GameService Game
+@inject SoundService Sound
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<PageTitle>Sorteggio delle squadre · Sfida in baita</PageTitle>
+
+@if (!Game.Loaded || Game.Game is null)
+{
+    <Loading />
+}
+else
+{
+    var g = Game.Game;
+    var remaining = _wheel;
+    var next = g.NextDrawTeam;
+    <div class="shell">
+        <header class="topbar">
+            <div class="topbar-title">
+                <span class="topbar-icon" aria-hidden="true">🎡</span>
+                <div class="topbar-text">
+                    <h1>Sorteggio delle squadre</h1>
+                    <span class="topbar-sub">@(g.Players.Count == 0 ? "Scrivi i nomi dei giocatori" : $"{g.Players.Count - g.UnassignedPlayers.Count} di {g.Players.Count} sorteggiati")</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="shell-main draw-main">
+            @if (_editing || g.Players.Count == 0)
+            {
+                <section class="draw-names">
+                    <label class="field">
+                        <span>Giocatori: un nome per riga</span>
+                        <textarea rows="10" placeholder="Luca&#10;Marco&#10;Sara" value="@_namesText" @oninput="e => _namesText = e.Value?.ToString() ?? string.Empty"></textarea>
+                    </label>
+                    <p class="setup-hint">@NamesCount() nomi · @g.Teams.Count squadre. Chi è già stato sorteggiato resta nella sua squadra.</p>
+                </section>
+            }
+            else
+            {
+                <div class="draw">
+                    <section class="wheel-area">
+                        <div class="wheel-pointer" aria-hidden="true"></div>
+                        <div class="wheel" @ref="_wheelEl" style="transform:rotate(@Fmt.Inv(_rotation)deg)" aria-label="Ruota dei giocatori">
+                            <svg viewBox="-100 -100 200 200" aria-hidden="true">
+                                @for (var i = 0; i < remaining.Count; i++)
+                                {
+                                    <path d="@Slice(i, remaining.Count)" fill="@SliceColor(i)" stroke="#140826" stroke-width="0.8" />
+                                }
+                                @((MarkupString)Labels(remaining))
+                                <circle r="9" fill="#140826" stroke="#FFC94D" stroke-width="2" />
+                            </svg>
+                        </div>
+                        @if (_last is not null)
+                        {
+                            <p class="draw-result" style="--team:@_last.Value.Team.Color" @key="_last.Value.Player">
+                                <strong>@_last.Value.Player</strong> va con <strong>@_last.Value.Team.Name</strong>
+                            </p>
+                        }
+                        else if (remaining.Count > 0 && next is not null)
+                        {
+                            <p class="draw-result draw-next" style="--team:@next.Color">Il prossimo va con <strong>@next.Name</strong></p>
+                        }
+                        else if (remaining.Count == 0)
+                        {
+                            <p class="draw-result draw-next">Squadre fatte!</p>
+                        }
+                    </section>
+
+                    <section class="draw-teams">
+                        @foreach (var team in g.Teams)
+                        {
+                            <article class="draw-team @(team.Id == next?.Id && remaining.Count > 0 && !_spinning ? "draw-team-next" : "")" style="--team:@team.Color" @key="team.Id">
+                                <header><TeamAvatar Team="team" Size="sm" /><h2>@team.Name</h2><span>@team.Members.Count</span></header>
+                                <ol>
+                                    @foreach (var m in team.Members)
+                                    {
+                                        <li @key="m">@m</li>
+                                    }
+                                </ol>
+                            </article>
+                        }
+                    </section>
+                </div>
+            }
+        </main>
+
+        <footer class="hostbar">
+            @if (_editing || g.Players.Count == 0)
+            {
+                <div class="host-left"><button class="btn btn-ghost" @onclick="Back">Squadre</button></div>
+                <div class="host-right"><button class="btn btn-primary btn-lg" disabled="@(NamesCount() < g.Teams.Count)" @onclick="SaveNames">Alla ruota</button></div>
+            }
+            else
+            {
+                <div class="host-left">
+                    <button class="btn btn-ghost" disabled="@_spinning" @onclick="Back">Squadre</button>
+                    <button class="btn btn-ghost" disabled="@_spinning" @onclick="EditNames">Modifica i nomi</button>
+                    <button class="btn btn-ghost" disabled="@(_spinning || g.Teams.All(t => t.Members.Count == 0))" @onclick="() => _confirmReset = true">Ricomincia</button>
+                </div>
+                <div class="host-right">
+                    @if (remaining.Count > 0)
+                    {
+                        <button class="btn btn-gold btn-xl" disabled="@_spinning" @onclick="Spin">Gira la ruota</button>
+                    }
+                    else
+                    {
+                        <button class="btn btn-primary btn-lg" @onclick="Back">Fatto: torna alle squadre</button>
+                    }
+                </div>
+            }
+        </footer>
+    </div>
+
+    <ConfirmDialog Visible="_confirmReset" Title="Ricominciare il sorteggio?" Message="Tutti i giocatori tornano sulla ruota."
+                   ConfirmText="Ricomincia" OnConfirm="Reset" OnCancel="() => _confirmReset = false" />
+}
+
+@code {
+    private static readonly string[] Colors = ["#8B3DFF", "#5B21B6", "#A469FF", "#3A1D6E", "#7C3AED", "#4C1D95"];
+
+    private List<string> _wheel = [];
+    private string _namesText = "";
+    private bool _editing;
+    private bool _spinning;
+    private ElementReference _wheelEl;
+    private bool _confirmReset;
+    private double _rotation;
+    private (string Player, Team Team)? _last;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Game.LoadAsync();
+        if (Game.Game is null) { Nav.NavigateTo("", replace: true); return; }
+        _namesText = string.Join("\n", Game.Game.Players);
+        _wheel = Game.Game.UnassignedPlayers;
+    }
+
+    private int NamesCount() => _namesText.Split('\n').Select(n => n.Trim()).Where(n => n.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+
+    private async Task SaveNames()
+    {
+        await Game.UpdateAsync(g => g.SetPlayers(_namesText.Split('\n')));
+        _namesText = string.Join("\n", Game.Game!.Players);
+        _wheel = Game.Game.UnassignedPlayers;
+        _editing = false;
+        _last = null;
+        _rotation = 0;
+    }
+
+    private void EditNames()
+    {
+        _namesText = string.Join("\n", Game.Game!.Players);
+        _editing = true;
+    }
+
+    /// <summary>Gira la ruota: sceglie a caso un giocatore, la ruota si ferma su di lui, poi entra nella squadra di turno.</summary>
+    private async Task Spin()
+    {
+        if (_spinning || _wheel.Count == 0) return;
+        var g = Game.Game!;
+        var index = Random.Shared.Next(_wheel.Count);
+        var player = _wheel[index];
+        var center = (index + 0.5) * 360.0 / _wheel.Count;
+
+        _last = null;
+        _spinning = true;
+        StateHasChanged();
+        await Sound.PlayAsync("tick");
+
+        // sempre in avanti: almeno cinque giri, poi la fetta estratta sotto la freccia in alto.
+        // Il giro è animato da JavaScript (bgWheel.spin), così gira anche sui dispositivi
+        // che hanno le animazioni di sistema disattivate.
+        var from = _rotation;
+        var to = Math.Ceiling(from / 360.0) * 360 + 5 * 360 + (360 - center);
+        try
+        {
+            await JS.InvokeVoidAsync("bgWheel.spin", _wheelEl, from, to, 4200);
+        }
+        catch (JSException)
+        {
+            await Task.Delay(300);
+        }
+        _rotation = to;
+
+        var team = g.AssignPlayer(player);
+        await Game.SaveAsync();
+        if (team is not null) _last = (player, team);
+        await Sound.PlayAsync("correct");
+        _spinning = false;
+        StateHasChanged();
+
+        // lascia leggere il risultato, poi toglie il nome dalla ruota
+        await Task.Delay(1400);
+        _wheel = g.UnassignedPlayers;
+        _rotation = 0;
+        StateHasChanged();
+    }
+
+    private async Task Reset()
+    {
+        _confirmReset = false;
+        await Game.UpdateAsync(g => g.ResetDraw());
+        _wheel = Game.Game!.UnassignedPlayers;
+        _last = null;
+        _rotation = 0;
+    }
+
+    private void Back() => Nav.NavigateTo("setup");
+
+    private static string Slice(int i, int n)
+    {
+        if (n == 1) return "M 0 -96 A 96 96 0 1 1 -0.01 -96 Z";
+        var a0 = i * 2 * Math.PI / n - Math.PI / 2;
+        var a1 = (i + 1) * 2 * Math.PI / n - Math.PI / 2;
+        var large = (a1 - a0) > Math.PI ? 1 : 0;
+        return $"M 0 0 L {Fmt.Inv(96 * Math.Cos(a0))} {Fmt.Inv(96 * Math.Sin(a0))} A 96 96 0 {large} 1 {Fmt.Inv(96 * Math.Cos(a1))} {Fmt.Inv(96 * Math.Sin(a1))} Z";
+    }
+
+    private static string SliceColor(int i) => Colors[i % Colors.Length];
+
+    /// <summary>
+    /// Etichette dei nomi sulla ruota. In Razor il tag &lt;text&gt; è riservato,
+    /// quindi l'SVG delle etichette viene composto qui (con i nomi codificati).
+    /// </summary>
+    private static string Labels(List<string> names)
+    {
+        var sb = new System.Text.StringBuilder();
+        for (var i = 0; i < names.Count; i++)
+        {
+            var angle = (i + 0.5) * 360.0 / names.Count - 90;
+            var shift = names.Count == 1 ? 0 : 58;
+            sb.Append($"<text transform=\"rotate({Fmt.Inv(angle)}) translate({shift} 0)\" text-anchor=\"middle\" dominant-baseline=\"central\" ")
+              .Append($"font-size=\"{Fmt.Inv(FontSize(names.Count, names[i]))}\" class=\"wheel-label\">")
+              .Append(System.Net.WebUtility.HtmlEncode(names[i]))
+              .Append("</text>");
+        }
+        return sb.ToString();
+    }
+
+    private static double FontSize(int count, string name) =>
+        Math.Clamp(Math.Min(count <= 4 ? 13 : count <= 8 ? 11 : count <= 14 ? 9 : 7, 110.0 / Math.Max(4, name.Length)), 5, 13);
+}

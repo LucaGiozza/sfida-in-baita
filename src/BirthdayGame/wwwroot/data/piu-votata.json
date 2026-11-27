@@ -1,0 +1,28 @@
+{
+  // Più votata: per ogni domanda le risposte vanno dalla più detta alla meno detta (la prima vale 5 punti, l'ultima 1).
+  // ATTENZIONE: queste classifiche sono scritte a tavolino, sul modello dei sondaggi di costume: non sono dati reali.
+  // Per usarne di vere basta sostituire domande e risposte. questionsPerGame: quante se ne chiudono in una giocata.
+  "questionsPerGame": 5,
+  "questions": [
+    {"id": "pv-01", "question": "Le 5 cose su cui gli uomini mentono più spesso", "answers": ["Quanto hanno bevuto", "Il numero delle ex", "Quanto guadagnano", "L’altezza", "«Sto arrivando»"]},
+    {"id": "pv-02", "question": "Le 5 cose su cui le donne mentono più spesso", "answers": ["«Non ho niente»", "Il prezzo di quello che comprano", "L’età", "Il peso", "«Sono quasi pronta»"]},
+    {"id": "pv-03", "question": "Le 5 scuse più usate per arrivare in ritardo", "answers": ["Il traffico", "La sveglia non ha suonato", "Non trovavo parcheggio", "Il treno o l’autobus in ritardo", "Non trovavo le chiavi"]},
+    {"id": "pv-04", "question": "Le 5 cose che si fanno di nascosto al lavoro", "answers": ["Guardare il telefono e i social", "Fare acquisti online", "Allungare la pausa caffè", "Cercare un altro lavoro", "Schiacciare un pisolino"]},
+    {"id": "pv-05", "question": "I 5 motivi per cui le coppie litigano di più", "answers": ["I soldi", "Le faccende di casa", "La gelosia", "I suoceri e i parenti", "Il telefono"]},
+    {"id": "pv-06", "question": "Le 5 cose che si dimenticano più spesso uscendo di casa", "answers": ["Le chiavi", "Il telefono", "Il portafoglio", "L’ombrello", "Gli occhiali"]},
+    {"id": "pv-07", "question": "Le 5 bugie più dette ai genitori da ragazzi", "answers": ["«Ho già studiato»", "«Dormo da un amico»", "«Non ho bevuto»", "«Ero in biblioteca»", "«Torno presto»"]},
+    {"id": "pv-08", "question": "Le 5 cose che mancano di più agli italiani all’estero", "answers": ["Il cibo", "Il caffè", "Il bidet", "La mamma e la famiglia", "Il sole"]},
+    {"id": "pv-09", "question": "Le 5 cose che si odiano di più nei colleghi", "answers": ["Chi si lamenta sempre", "Chi si prende i meriti degli altri", "Chi parla forte al telefono", "Chi arriva sempre in ritardo", "Chi mangia cose puzzolenti alla scrivania"]},
+    {"id": "pv-10", "question": "Le 5 cose che si fanno appena svegli", "answers": ["Guardare il telefono", "Andare in bagno", "Bere il caffè", "Rimandare la sveglia", "Lavarsi i denti"]},
+    {"id": "pv-11", "question": "Le 5 paure più diffuse", "answers": ["I ragni e gli insetti", "L’altezza", "Parlare in pubblico", "I serpenti", "Volare in aereo"]},
+    {"id": "pv-12", "question": "I 5 buoni propositi più comuni a Capodanno", "answers": ["Mettersi a dieta", "Andare in palestra", "Risparmiare", "Smettere di fumare", "Viaggiare di più"]},
+    {"id": "pv-13", "question": "Le 5 cose che si fanno da ubriachi e di cui ci si pente", "answers": ["Scrivere all’ex", "Spendere troppi soldi", "Ballare o cantare in pubblico", "Mangiare un kebab alle quattro", "Pubblicare foto e video"]},
+    {"id": "pv-14", "question": "Le 5 frasi più dette dalle mamme italiane", "answers": ["«Copriti che fa freddo»", "«Hai mangiato?»", "«Questa casa non è un albergo»", "«Te l’avevo detto»", "«Finché vivi sotto questo tetto…»"]},
+    {"id": "pv-15", "question": "Le 5 cose più fastidiose in vacanza con gli amici", "answers": ["Chi non divide bene i conti", "Chi è sempre in ritardo", "Chi russa", "Chi non ha mai voglia di fare niente", "Chi sta sempre al telefono"]},
+    {"id": "pv-16", "question": "Le 5 scuse più usate per non andare in palestra", "answers": ["«Non ho tempo»", "«Sono stanco»", "«Inizio lunedì»", "«Fa troppo freddo»", "«Mi fa male qualcosa»"]},
+    {"id": "pv-17", "question": "Le 5 app su cui si perde più tempo", "answers": ["Instagram", "TikTok", "WhatsApp", "YouTube", "Netflix"]},
+    {"id": "pv-18", "question": "Le 5 cose che si guardano per prime a un primo appuntamento", "answers": ["Il sorriso", "Come è vestito", "Le scarpe", "Come tratta il cameriere", "Chi paga il conto"]},
+    {"id": "pv-19", "question": "Le 5 cose che fanno più arrabbiare alla guida", "answers": ["Chi non mette la freccia", "Chi sta attaccato dietro", "Chi va piano sulla corsia di sorpasso", "Chi usa il telefono", "Chi parcheggia in doppia fila"]},
+    {"id": "pv-20", "question": "I 5 lavori più sognati da bambini", "answers": ["Il calciatore", "L’astronauta", "Il veterinario", "Il pompiere", "La maestra"]}
+  ]
+}

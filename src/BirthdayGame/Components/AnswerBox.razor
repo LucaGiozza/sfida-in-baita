@@ -1,0 +1,16 @@
+<div class="answer-box @(Shown ? "answer-shown" : "answer-hidden")" aria-live="polite">
+    @if (Shown)
+    {
+        <span class="answer-label">Risposta</span>
+        <span class="answer-text">@Answer</span>
+    }
+    else
+    {
+        <span class="answer-placeholder">Risposta nascosta</span>
+    }
+</div>
+
+@code {
+    [Parameter] public bool Shown { get; set; }
+    [Parameter] public string? Answer { get; set; }
+}

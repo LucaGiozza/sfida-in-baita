@@ -1,0 +1,39 @@
+@page "/attestato"
+
+<PageTitle>Attestato di vittoria · Sfida in baita</PageTitle>
+
+<div class="cert-page">
+    <article class="cert">
+        <p class="cert-kicker">Sfida in baita</p>
+        <h1 class="cert-title">Attestato di vittoria</h1>
+        <p class="cert-text">Si certifica che la squadra</p>
+        <p class="cert-name">@Nome</p>
+        <p class="cert-text">@Impresa</p>
+        <p class="cert-congrats">Congratulazioni, campioni!</p>
+        <blockquote class="cert-quote">«@Frase»</blockquote>
+        <div class="cert-foot">
+            <span>@Data</span>
+            <span class="cert-seal" aria-hidden="true">🏆</span>
+            <span>Firmato: il conduttore</span>
+        </div>
+    </article>
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "n")] public string? N { get; set; }
+    [SupplyParameterFromQuery(Name = "p")] public int? P { get; set; }
+    [SupplyParameterFromQuery(Name = "l")] public int? L { get; set; }
+    [SupplyParameterFromQuery(Name = "d")] public string? D { get; set; }
+    [SupplyParameterFromQuery(Name = "q")] public int? Q { get; set; }
+
+    private string Nome => string.IsNullOrWhiteSpace(N) ? "I vincitori" : N.Length > 80 ? N[..80] : N;
+
+    private string Impresa => P is { } p && L is { } l && l > 0
+        ? (p >= l ? "ha conquistato la vetta, superando ogni domanda e ogni avversario." : $"è arrivata più in alto di tutti: casella {p} su {l}.")
+        : "ha vinto la sfida, superando ogni domanda e ogni avversario.";
+
+    private string Frase => Attestato.Frasi[Math.Abs(Q ?? 0) % Attestato.Frasi.Length];
+
+    private string Data => DateTime.TryParseExact(D, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+        System.Globalization.DateTimeStyles.None, out var d) ? Attestato.DataEstesa(d) : Attestato.DataEstesa(DateTime.Today);
+}

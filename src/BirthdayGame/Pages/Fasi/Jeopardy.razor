@@ -1,0 +1,204 @@
+@page "/fase/jeopardy"
+@inherits PhasePage
+
+<PageTitle>Jeopardy · Sfida in baita</PageTitle>
+
+@if (!Ready)
+{
+    <Loading />
+}
+else if (Error is not null)
+{
+    <ContentError Message="@Error" />
+}
+else
+{
+    var open = _engine!.OpenQuestion;
+    var complete = _engine.IsBoardComplete && open is null;
+    var review = open is null && _reviewId is not null ? _engine.Content.Find(_reviewId) : null;
+    var reviewOutcome = review is null ? null : _engine.OutcomeOf(review.Id);
+    <GameFrame Title="Jeopardy" Icon="🎯" Phase="PhaseKey.Jeopardy"
+               HighlightTeamId="@(complete ? null : _engine.CurrentTeamId)"
+               Subtitle="@(complete ? "Tabellone completato" : $"{_engine.RemainingCount} caselle rimaste")">
+        <ChildContent>
+            @if (open is not null)
+            {
+                var category = _engine.Content.CategoryOf(open.Id)?.Name;
+                <section class="stage stage-question @FlashClass" @key="FlashKey">
+                    <div class="q-meta">
+                        <span class="q-cat">@category</span>
+                        <span class="q-value">@open.Value</span>
+                    </div>
+                    <p class="q-text">@open.Question</p>
+                    <AnswerBox Shown="_engine.AnswerShown" Answer="@open.Answer" />
+                </section>
+            }
+            else if (review is not null && reviewOutcome is not null)
+            {
+                var who = G.FindTeam(reviewOutcome.TeamId);
+                <section class="stage stage-question stage-review">
+                    <div class="q-meta">
+                        <span class="q-cat">@(_engine.Content.CategoryOf(review.Id)?.Name) · casella già giocata</span>
+                        <span class="q-value">@review.Value</span>
+                    </div>
+                    <p class="q-text">@review.Question</p>
+                    <AnswerBox Shown="true" Answer="@review.Answer" />
+                    <p class="review-outcome @(reviewOutcome.Correct ? "ok" : "ko")">
+                        @(reviewOutcome.Correct ? "Risposta giusta" : "Risposta sbagliata") di @(who?.Name ?? "una squadra")
+                    </p>
+                </section>
+            }
+            else
+            {
+                <div class="jeopardy">
+                    @if (complete)
+                    {
+                        <p class="jeopardy-done">Tabellone completato. Tocca una casella per rivedere domanda e risposta.</p>
+                    }
+                    else
+                    {
+                        <TurnBanner Team="TeamOf(_engine.CurrentTeamId)" Text="scegliete categoria e valore · le caselle già giocate si possono rivedere" />
+                    }
+                    @{
+                        var board = _engine.Board;
+                        var rows = board.Count == 0 ? 0 : board.Max(b => b.Questions.Count);
+                    }
+                    <div class="jboard" style="--cols:@board.Count;--rows:@rows">
+                        @foreach (var col in board)
+                        {
+                            <div class="jcat">@col.Category.Name</div>
+                        }
+                        @for (var r = 0; r < rows; r++)
+                        {
+                            foreach (var col in board)
+                            {
+                                var cat = col.Category;
+                                var q = col.Questions.ElementAtOrDefault(r);
+                                if (q is null)
+                                {
+                                    <div class="jcell jcell-empty"></div>
+                                    continue;
+                                }
+                                if (_engine.IsUsed(q.Id))
+                                {
+                                    var outcome = _engine.OutcomeOf(q.Id);
+                                    var team = outcome is null ? null : G.FindTeam(outcome.TeamId);
+                                    var usedId = q.Id;
+                                    <button class="jcell jcell-used @(outcome?.Correct == true ? "jcell-won" : "jcell-lost")" style="--team:@(team?.Color ?? "transparent")"
+                                            @onclick="() => _reviewId = usedId" aria-label="@($"Rivedi {cat.Name}, {q.Value}")">
+                                        @if (outcome?.Correct == true && team is not null)
+                                        {
+                                            <TeamAvatar Team="team" Size="xs" />
+                                        }
+                                        else
+                                        {
+                                            <span class="jcell-x" aria-hidden="true">✕</span>
+                                        }
+                                    </button>
+                                }
+                                else
+                                {
+                                    var qid = q.Id;
+                                    <button class="jcell" @onclick="() => OpenQuestion(qid)" aria-label="@($"{cat.Name}, {q.Value}")">@q.Value</button>
+                                }
+                            }
+                        }
+                    </div>
+                </div>
+            }
+        </ChildContent>
+        <HostBar>
+            @if (open is not null && !_engine.AnswerShown)
+            {
+                <div class="host-left"><button class="btn btn-ghost" @onclick="CancelQuestion">Torna al tabellone</button></div>
+                <div class="host-right"><button class="btn btn-gold btn-lg" @onclick="ShowAnswer">Mostra risposta</button></div>
+            }
+            else if (open is not null)
+            {
+                <div class="host-left"></div>
+                <div class="host-right">
+                    <button class="btn btn-ko btn-lg" @onclick="() => Resolve(false)">Sbagliata</button>
+                    <button class="btn btn-ok btn-lg" @onclick="() => Resolve(true)">Corretta</button>
+                </div>
+            }
+            else if (review is not null && reviewOutcome is not null)
+            {
+                <div class="host-left"><button class="btn btn-ghost" @onclick="() => _reviewId = null">Torna al tabellone</button></div>
+                <div class="host-right">
+                    @if (!_engine.CanCorrect)
+                    {
+                        <span class="host-hint">Gioco già premiato: non si può più correggere</span>
+                    }
+                    else if (reviewOutcome.Correct)
+                    {
+                        <button class="btn btn-ko btn-lg" @onclick="() => Correct(false)">Era sbagliata: correggi</button>
+                    }
+                    else
+                    {
+                        <button class="btn btn-ok btn-lg" @onclick="() => Correct(true)">Era giusta: correggi</button>
+                    }
+                </div>
+            }
+            else if (complete)
+            {
+                <div class="host-left"></div>
+                <div class="host-right"><button class="btn btn-primary btn-lg" @onclick="GoHub">Vai al percorso</button></div>
+            }
+            else
+            {
+                <div class="host-left"></div>
+                <div class="host-right"><span class="host-hint">Tocca una casella del tabellone</span></div>
+            }
+        </HostBar>
+    </GameFrame>
+}
+
+@code {
+    private JeopardyEngine? _engine;
+    private string? _reviewId;
+
+    protected override PhaseKey Phase => PhaseKey.Jeopardy;
+
+    protected override async Task<string?> InitAsync()
+    {
+        var content = await Content.JeopardyAsync();
+        if (content.Value is null) return content.Error;
+        if (!content.Value.AllQuestions.Any()) return "Il file jeopardy.json non contiene domande.";
+        _engine = new JeopardyEngine(G, content.Value, Game.Seen);
+        _engine.EnsureStarted();
+        return null;
+    }
+
+    private async Task Correct(bool correct)
+    {
+        if (_reviewId is null || _engine!.ChangeOutcome(_reviewId, correct) is null) return;
+        await SaveAsync();
+        await Sound.PlayAsync(correct ? "correct" : "wrong");
+    }
+
+    private async Task OpenQuestion(string id)
+    {
+        _reviewId = null;
+        if (_engine!.Open(id)) await SaveAsync();
+    }
+
+    private async Task CancelQuestion()
+    {
+        if (_engine!.Cancel()) await SaveAsync();
+    }
+
+    private async Task ShowAnswer()
+    {
+        _engine!.ShowAnswer();
+        await SaveAsync();
+        await Sound.PlayAsync("reveal");
+    }
+
+    private async Task Resolve(bool correct)
+    {
+        _engine!.Resolve(correct);
+        await SaveAsync();
+        Flash(correct);
+        await Sound.PlayAsync(correct ? "correct" : "wrong");
+    }
+}

@@ -1,0 +1,187 @@
+@page "/fase/intesa"
+@inherits PhasePage
+
+<PageTitle>Intesa vincente · Sfida in baita</PageTitle>
+
+@if (!Ready)
+{
+    <Loading />
+}
+else if (Error is not null)
+{
+    <ContentError Message="@Error" />
+}
+else
+{
+    var s = _engine!.State;
+    var teamId = _engine.CurrentTeamId;
+    <GameFrame Title="Intesa vincente" Icon="🤝" Phase="PhaseKey.Intesa" HighlightTeamId="@teamId"
+               Subtitle="@(_engine.IsComplete ? "Gioco concluso" : _engine.Content.TurnsPerTeam > 1 ? $"Turno {_engine.RoundNumber} di {_engine.Content.TurnsPerTeam} · squadra {s.TeamPos % s.TeamOrder.Count + 1} di {s.TeamOrder.Count}" : $"Squadra {s.TeamPos + 1} di {s.TeamOrder.Count}")">
+        <ChildContent>
+            @if (_engine.IsComplete)
+            {
+                <section class="stage stage-done">
+                    <PhaseSummary Phase="PhaseKey.Intesa" />
+                </section>
+            }
+            else if (s.Stage == TimedStage.Ready)
+            {
+                var team = TeamOf(teamId!);
+                <section class="stage stage-intro">
+                    <TurnBanner Team="team" Text="@IntroText" />
+                    <p class="intro-tip">Chi indovina si gira: la parola la vedono solo i due che suggeriscono, una parola a testa. Il passo non costa nulla; l’errore (parola derivata o troppo difficile) toglie un punto.</p>
+                </section>
+            }
+            else
+            {
+                <section class="stage stage-timed @FlashClass @(s.Stage == TimedStage.Paused ? "is-paused" : "")" @key="FlashKey">
+                    @if (s.Stage == TimedStage.Running && s.CurrentWord is not null)
+                    {
+                        <button class="btn btn-ko error-btn" @onclick="MarkError" aria-label="Errore: salta la parola e togli un punto">Errore <small>−@_engine.Content.ErrorPenalty</small></button>
+                    }
+                    <div class="timed-side">
+                        <TimerRing Remaining="s.Remaining" Total="_engine.Content.SecondsPerTeam" />
+                        <dl class="counters">
+                            <div><dt>Punti</dt><dd>@G.PhaseScoreOf(teamId!, PhaseKey.Intesa)</dd></div>
+                            <div><dt>Passo</dt><dd>@s.Current.Passes@(_engine.Content.MaxPasses > 0 ? $"/{_engine.Content.MaxPasses}" : "")</dd></div>
+                            <div><dt>Errori</dt><dd>@s.Current.Voided</dd></div>
+                        </dl>
+                    </div>
+                    <div class="timed-main">
+                        @if (s.Stage == TimedStage.TimeUp)
+                        {
+                            <p class="timeup">Tempo scaduto!</p>
+                            var total = G.PhaseScoreOf(teamId!, PhaseKey.Intesa);
+                            <p class="timeup-result">@s.Current.Correct @(s.Current.Correct == 1 ? "parola indovinata" : "parole indovinate"), @s.Current.Voided @(s.Current.Voided == 1 ? "errore" : "errori") · @total @(total == 1 ? "punto" : "punti")</p>
+                        }
+                        else if (s.CurrentWord is null)
+                        {
+                            <p class="timeup">Parole finite</p>
+                            <p class="timeup-result">Aggiungi altre parole in intesa.json. Chiudi il turno per continuare.</p>
+                        }
+                        else
+                        {
+                            <span class="word-label">La parola è</span>
+                            <p class="word" @key="s.CurrentWord">@s.CurrentWord</p>
+                        }
+                        @if (s.Stage == TimedStage.Paused)
+                        {
+                            <p class="paused-badge">In pausa</p>
+                        }
+                    </div>
+                </section>
+            }
+        </ChildContent>
+        <HostBar>
+            @if (_engine.IsComplete)
+            {
+                <div class="host-left"></div>
+                <div class="host-right"><button class="btn btn-primary btn-lg" @onclick="GoHub">Vai al percorso</button></div>
+            }
+            else if (s.Stage == TimedStage.Ready)
+            {
+                <div class="host-left"></div>
+                <div class="host-right"><button class="btn btn-gold btn-xl" @onclick="Start">Via!</button></div>
+            }
+            else if (s.Stage == TimedStage.Running && s.CurrentWord is not null)
+            {
+                <div class="host-left">
+                    <button class="btn btn-ghost" @onclick="Pause">Pausa</button>
+                </div>
+                <div class="host-right">
+                    <button class="btn btn-ko btn-lg" disabled="@(_engine.PassesLeft <= 0)" @onclick="Pass">Passo</button>
+                    <button class="btn btn-ok btn-xl" @onclick="Correct">Giusta!</button>
+                </div>
+            }
+            else if (s.Stage == TimedStage.Paused)
+            {
+                <div class="host-left"><button class="btn btn-ghost" @onclick="() => _confirmEnd = true">Chiudi il turno</button></div>
+                <div class="host-right"><button class="btn btn-gold btn-xl" @onclick="Start">Riprendi</button></div>
+            }
+            else
+            {
+                <div class="host-left"></div>
+                <div class="host-right">
+                    <button class="btn btn-primary btn-lg" @onclick="NextTeam">@(_engine.IsLastTurn ? "Concludi il gioco" : "Squadra successiva")</button>
+                </div>
+            }
+        </HostBar>
+    </GameFrame>
+
+    <ConfirmDialog Visible="_confirmEnd" Title="Chiudere il turno?"
+                   Message="Il tempo rimasto va perso. Le parole già indovinate restano."
+                   ConfirmText="Chiudi il turno" OnConfirm="EndTurnEarly" OnCancel="() => _confirmEnd = false" />
+}
+
+@code {
+    private IntesaEngine? _engine;
+    private bool _confirmEnd;
+
+    protected override PhaseKey Phase => PhaseKey.Intesa;
+
+    private string IntroText =>
+        $"{_engine!.Content.SecondsPerTeam} secondi" +
+        (_engine.Content.MaxPasses > 0 ? $" · massimo {_engine.Content.MaxPasses} passo" : "") +
+        $" · {_engine.Content.PointsPerWord} {(_engine.Content.PointsPerWord == 1 ? "punto" : "punti")} a parola";
+
+    protected override async Task<string?> InitAsync()
+    {
+        var content = await Content.IntesaAsync();
+        if (content.Value is null) return content.Error;
+        if (content.Value.Words.Count == 0) return "Il file intesa.json non contiene parole.";
+        _engine = new IntesaEngine(G, content.Value, Game.Seen);
+        _engine.EnsureStarted();
+        return null;
+    }
+
+    private async Task Start()
+    {
+        _engine!.Start();
+        await SaveAsync();
+        Clock.Start(dt => ClockTickAsync(_engine.Tick, () => _engine.State.Remaining, dt));
+    }
+
+    private async Task Pause()
+    {
+        Clock.Stop();
+        _engine!.Pause();
+        await SaveAsync();
+    }
+
+    private async Task Correct()
+    {
+        if (_engine!.Correct() is null) return;
+        await SaveAsync();
+        Flash(true);
+        await Sound.PlayAsync("correct");
+    }
+
+    private async Task Pass()
+    {
+        if (!_engine!.Pass()) return;
+        await SaveAsync();
+    }
+
+    private async Task MarkError()
+    {
+        if (!_engine!.Error()) return;
+        await SaveAsync();
+        Flash(false);
+        await Sound.PlayAsync("wrong");
+    }
+
+    private async Task EndTurnEarly()
+    {
+        _confirmEnd = false;
+        Clock.Stop();
+        _engine!.NextTeam();
+        await SaveAsync();
+    }
+
+    private async Task NextTeam()
+    {
+        Clock.Stop();
+        _engine!.NextTeam();
+        await SaveAsync();
+    }
+}

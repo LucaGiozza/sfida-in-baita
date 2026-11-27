@@ -1,0 +1,17 @@
+@inject GameService Game
+
+<span class="avatar avatar-@Size" style="--team:@Team.Color">
+    @if (Game.PhotoOf(Team.Id) is { } photo)
+    {
+        <img src="@photo" alt="" draggable="false" />
+    }
+    else
+    {
+        <span class="avatar-emoji">@Team.Emoji</span>
+    }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public Team Team { get; set; } = default!;
+    [Parameter] public string Size { get; set; } = "md";
+}

@@ -1,0 +1,229 @@
+@page "/setup"
+@inject GameService Game
+@inject NavigationManager Nav
+
+<PageTitle>Squadre · Sfida in baita</PageTitle>
+
+@if (!Game.Loaded || Game.Game is null)
+{
+    <Loading />
+}
+else
+{
+    var g = Game.Game;
+    <div class="shell setup">
+        <header class="topbar">
+            <div class="topbar-title">
+                <span class="topbar-icon" aria-hidden="true">🎽</span>
+                <div class="topbar-text">
+                    <h1>Squadre</h1>
+                    <span class="topbar-sub">@(g.Started ? "Puoi cambiare nomi, colori e foto anche a partita iniziata" : "Nomi, colori, foto e fasi da giocare")</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="shell-main setup-main">
+            <section class="setup-count">
+                <h2>Quante squadre?</h2>
+                <div class="segmented" role="radiogroup" aria-label="Numero di squadre">
+                    @foreach (var n in new[] { 2, 3, 4 })
+                    {
+                        <button class="segment @(g.Teams.Count == n ? "segment-on" : "")" role="radio" aria-checked="@(g.Teams.Count == n)"
+                                disabled="@g.Started" @onclick="() => SetCount(n)">@n</button>
+                    }
+                </div>
+                @if (g.Started)
+                {
+                    <p class="setup-hint">La partita è iniziata: il numero di squadre non si può più cambiare.</p>
+                }
+            </section>
+
+            <section class="setup-draw">
+                <div>
+                    <h2>Giocatori</h2>
+                    <p class="setup-hint">@DrawHint(g)</p>
+                </div>
+                <button class="btn btn-gold" @onclick='() => Nav.NavigateTo("sorteggio")'>@(g.Players.Count == 0 ? "Sorteggia le squadre" : "Vai al sorteggio")</button>
+            </section>
+
+            <section class="team-grid">
+                @foreach (var team in g.Teams)
+                {
+                    <article class="team-card" style="--team:@team.Color" @key="team.Id">
+                        <div class="team-card-head">
+                            <label class="team-photo" aria-label="Foto della squadra">
+                                <TeamAvatar Team="team" Size="xl" />
+                                <InputFile accept="image/*" OnChange="e => SetPhoto(team, e)" />
+                                <span class="team-photo-hint">@(team.HasPhoto ? "Cambia foto" : "Aggiungi foto")</span>
+                            </label>
+                            <div class="team-fields">
+                                <label class="field">
+                                    <span>Nome</span>
+                                    <input type="text" maxlength="24" value="@team.Name" @onchange="e => SetName(team, e.Value?.ToString())" placeholder="Nome squadra" />
+                                </label>
+                                <label class="field">
+                                    <span>Motto <em>(facoltativo)</em></span>
+                                    <input type="text" maxlength="48" value="@team.Motto" @onchange="e => SetMotto(team, e.Value?.ToString())" placeholder="Il grido di battaglia" />
+                                </label>
+                                @if (team.HasPhoto)
+                                {
+                                    <button class="btn btn-ghost btn-sm" @onclick="() => Game.SetPhotoAsync(team.Id, null)">Togli la foto</button>
+                                }
+                                @if (_photoError.TryGetValue(team.Id, out var err))
+                                {
+                                    <p class="field-error">@err</p>
+                                }
+                            </div>
+                        </div>
+
+                        @if (team.Members.Count > 0)
+                        {
+                            <p class="team-members">@string.Join(" · ", team.Members)</p>
+                        }
+
+                        <div class="swatches" role="radiogroup" aria-label="Colore">
+                            @foreach (var c in TeamPalette.Colors)
+                            {
+                                var taken = g.Teams.Any(t => t.Id != team.Id && t.Color == c.Hex);
+                                <button class="swatch @(team.Color == c.Hex ? "swatch-on" : "") @(taken ? "swatch-taken" : "")"
+                                        style="--swatch:@c.Hex" aria-label="@c.Name" role="radio" aria-checked="@(team.Color == c.Hex)"
+                                        @onclick="() => SetColor(team, c.Hex)"></button>
+                            }
+                        </div>
+
+                        @if (team.HasPhoto)
+                        {
+                            <p class="setup-hint">Con la foto l’emoji non si vede.</p>
+                        }
+                        else
+                        {
+                            <div class="emoji-grid" role="radiogroup" aria-label="Simbolo">
+                                @foreach (var em in TeamPalette.Emojis)
+                                {
+                                    <button class="emoji-btn @(team.Emoji == em ? "emoji-on" : "")" role="radio" aria-checked="@(team.Emoji == em)"
+                                            @onclick="() => SetEmoji(team, em)">@em</button>
+                                }
+                            </div>
+                        }
+                    </article>
+                }
+            </section>
+
+            <section class="setup-phases">
+                <h2>Giochi della serata</h2>
+                <ul class="phase-toggles">
+                    @foreach (var info in Phases.All)
+                    {
+                        var on = g.Phases.Contains(info.Key);
+                        var locked = g.StatusOf(info.Key) != PhaseStatus.DaGiocare;
+                        <li @key="info.Key">
+                            <button class="phase-toggle @(on ? "phase-toggle-on" : "")" disabled="@locked" role="switch" aria-checked="@on"
+                                    @onclick="() => TogglePhase(info.Key)">
+                                <span class="pt-icon" aria-hidden="true">@info.Icon</span>
+                                <span class="pt-text"><strong>@info.Title</strong><span>@info.Description</span></span>
+                                <span class="pt-state">@(locked ? "Già giocata" : on ? "Sì" : "No")</span>
+                            </button>
+                        </li>
+                    }
+                </ul>
+            </section>
+        </main>
+
+        <footer class="hostbar">
+            <div class="host-left">
+                <button class="btn btn-ghost" @onclick="Back">@(g.Started ? "Vai al percorso" : "Indietro")</button>
+            </div>
+            <div class="host-right">
+                @if (!g.Started)
+                {
+                    <button class="btn btn-primary btn-lg" disabled="@(g.Phases.Count == 0)" @onclick="Start">Inizia la partita</button>
+                }
+            </div>
+        </footer>
+    </div>
+}
+
+@code {
+    private readonly Dictionary<string, string> _photoError = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Game.LoadAsync();
+        if (Game.Game is null) Nav.NavigateTo("", replace: true);
+    }
+
+    private static string DrawHint(GameState g)
+    {
+        if (g.Players.Count == 0) return "Inserisci i nomi e lascia che sia la ruota a formare le squadre.";
+        var left = g.UnassignedPlayers.Count;
+        return left == 0 ? $"{g.Players.Count} giocatori, tutti sorteggiati." : $"{g.Players.Count} giocatori, {left} ancora da sorteggiare.";
+    }
+
+    private async Task SetCount(int n)
+    {
+        var g = Game.Game!;
+        if (g.Started) return;
+        var emojis = new[] { "🦊", "🐻", "🦉", "🐺" };
+        while (g.Teams.Count < n)
+        {
+            var color = TeamPalette.Colors.First(c => g.Teams.All(t => t.Color != c.Hex)).Hex;
+            var emoji = emojis.FirstOrDefault(e => g.Teams.All(t => t.Emoji != e)) ?? "🎉";
+            g.Teams.Add(new Team { Name = $"Squadra {g.Teams.Count + 1}", Color = color, Emoji = emoji });
+        }
+        while (g.Teams.Count > n)
+        {
+            var last = g.Teams[^1];
+            g.Teams.RemoveAt(g.Teams.Count - 1);
+            Game.Photos.Remove(last.Id);
+        }
+        await Game.SavePhotosAsync();
+        await Game.SaveAsync();
+    }
+
+    private Task SetName(Team team, string? value) => Game.UpdateAsync(_ =>
+    {
+        var name = (value ?? "").Trim();
+        team.Name = name.Length == 0 ? $"Squadra {Game.Game!.Teams.IndexOf(team) + 1}" : name;
+    });
+
+    private Task SetMotto(Team team, string? value) => Game.UpdateAsync(_ =>
+        team.Motto = string.IsNullOrWhiteSpace(value) ? null : value.Trim());
+
+    private Task SetColor(Team team, string hex) => Game.UpdateAsync(_ => team.Color = hex);
+
+    private Task SetEmoji(Team team, string emoji) => Game.UpdateAsync(_ => team.Emoji = emoji);
+
+    private async Task SetPhoto(Team team, InputFileChangeEventArgs e)
+    {
+        _photoError.Remove(team.Id);
+        try
+        {
+            // Il tablet ridimensiona la foto prima di passarla all’app: resta leggera.
+            var resized = await e.File.RequestImageFileAsync("image/jpeg", 360, 360);
+            using var stream = resized.OpenReadStream(maxAllowedSize: 3 * 1024 * 1024);
+            using var memory = new MemoryStream();
+            await stream.CopyToAsync(memory);
+            var dataUrl = "data:image/jpeg;base64," + Convert.ToBase64String(memory.ToArray());
+            await Game.SetPhotoAsync(team.Id, dataUrl);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or JSException)
+        {
+            _photoError[team.Id] = "Foto non caricata: prova con un’altra immagine.";
+        }
+    }
+
+    private Task TogglePhase(PhaseKey key) => Game.UpdateAsync(g =>
+    {
+        if (g.StatusOf(key) != PhaseStatus.DaGiocare) return;
+        if (g.Phases.Contains(key)) g.Phases.Remove(key);
+        else g.Phases = [.. Phases.All.Select(p => p.Key).Where(k => k == key || g.Phases.Contains(k))];
+    });
+
+    private async Task Start()
+    {
+        await Game.UpdateAsync(g => g.Started = true);
+        Nav.NavigateTo("gioco");
+    }
+
+    private void Back() => Nav.NavigateTo(Game.Game!.Started ? "gioco" : "");
+}

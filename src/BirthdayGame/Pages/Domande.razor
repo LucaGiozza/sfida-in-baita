@@ -1,0 +1,112 @@
+@page "/domande"
+@inject GameService Game
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<PageTitle>Domande sui festeggiati · Sfida in baita</PageTitle>
+
+@if (!Game.Loaded)
+{
+    <Loading />
+}
+else
+{
+    <div class="shell">
+        <header class="topbar">
+            <div class="topbar-title">
+                <span class="topbar-icon" aria-hidden="true">🎂</span>
+                <div class="topbar-text">
+                    <h1>Domande sui festeggiati</h1>
+                    <span class="topbar-sub">Escono sulle caselle con la torta: i festeggiati dicono se la risposta è giusta</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="shell-main questions-main">
+            <div class="questions-head">
+                <p class="setup-hint">@CountText. Si salvano da sole su questo dispositivo e restano anche per le partite successive. La risposta è facoltativa: serve solo a te come promemoria.</p>
+                <button class="btn btn-primary" @onclick="Add">Aggiungi una domanda</button>
+            </div>
+
+            @if (Game.Festeggiati.Count == 0)
+            {
+                <p class="notice">Nessuna domanda ancora. Finché non ne scrivi, sulle caselle con la torta escono domande di riserva di cultura generale.</p>
+            }
+
+            <ol class="questions">
+                @foreach (var q in Game.Festeggiati)
+                {
+                    <li class="question-card" @key="q.Id">
+                        <label class="field">
+                            <span>Domanda</span>
+                            <textarea rows="2" maxlength="300" placeholder="Es. In che città è nato Samuele?"
+                                      value="@q.Question" @onchange="e => SetQuestion(q, e.Value?.ToString())"></textarea>
+                        </label>
+                        <div class="question-row">
+                            <label class="field">
+                                <span>Risposta <em>(facoltativa)</em></span>
+                                <input type="text" maxlength="200" value="@q.Answer" @onchange="e => SetAnswer(q, e.Value?.ToString())" />
+                            </label>
+                            <button class="btn btn-ko btn-sm" @onclick="() => _toDelete = q">Elimina</button>
+                        </div>
+                    </li>
+                }
+            </ol>
+        </main>
+
+        <footer class="hostbar">
+            <div class="host-left">
+                <button class="btn btn-ghost" @onclick="Back">@(Game.Game is { Started: true } ? "Vai al percorso" : "Indietro")</button>
+            </div>
+            <div class="host-right">
+                <button class="btn btn-ghost" disabled="@(Game.Festeggiati.Count == 0)" @onclick="Export">Esporta le domande</button>
+            </div>
+        </footer>
+    </div>
+
+    <ConfirmDialog Visible="_toDelete is not null" Title="Eliminare la domanda?"
+                   Message="@(_toDelete?.Question)" ConfirmText="Elimina" Danger="true"
+                   OnConfirm="Delete" OnCancel="() => _toDelete = null" />
+}
+
+@code {
+    private BirthdayGame.Core.Content.FinaleQuestion? _toDelete;
+
+    private string CountText => Game.Festeggiati.Count(q => !string.IsNullOrWhiteSpace(q.Question)) switch
+    {
+        0 => "Nessuna domanda scritta",
+        1 => "1 domanda scritta",
+        var n => $"{n} domande scritte"
+    };
+
+    protected override async Task OnInitializedAsync() => await Game.LoadAsync();
+
+    private Task Add() => Game.AddFesteggiatiAsync();
+
+    private Task SetQuestion(BirthdayGame.Core.Content.FinaleQuestion q, string? value)
+    {
+        q.Question = (value ?? "").Trim();
+        return Game.SaveFesteggiatiAsync();
+    }
+
+    private Task SetAnswer(BirthdayGame.Core.Content.FinaleQuestion q, string? value)
+    {
+        q.Answer = (value ?? "").Trim();
+        return Game.SaveFesteggiatiAsync();
+    }
+
+    private async Task Delete()
+    {
+        if (_toDelete is { } q) await Game.RemoveFesteggiatiAsync(q.Id);
+        _toDelete = null;
+    }
+
+    private async Task Export()
+    {
+        var backup = new BirthdayGame.Core.Serialization.BackupFile { Festeggiati = Game.Festeggiati };
+        var json = System.Text.Json.JsonSerializer.Serialize(backup, BirthdayGame.Core.Serialization.GameJsonContext.Default.BackupFile);
+        await JS.InvokeVoidAsync("bgFiles.download", $"domande-festeggiati-{DateTime.Now:yyyy-MM-dd-HHmm}.json", json);
+    }
+
+    private void Back() => Nav.NavigateTo(Game.Game is { Started: true } ? "gioco" : "");
+}

@@ -1,0 +1,17 @@
+<div class="turn-banner" style="--team:@Team.Color">
+    <TeamAvatar Team="Team" Size="md" />
+    <div class="turn-text">
+        <span class="turn-who">Tocca a <strong>@Team.Name</strong></span>
+        @if (!string.IsNullOrEmpty(Text))
+        {
+            <span class="turn-what">@Text</span>
+        }
+    </div>
+    @ChildContent
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Team Team { get; set; } = default!;
+    [Parameter] public string? Text { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

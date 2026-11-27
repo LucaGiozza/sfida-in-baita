@@ -1,0 +1,245 @@
+@implements IDisposable
+@inject GameService Game
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<div class="panel-layer @(Open ? "panel-open" : "")" aria-hidden="@(!Open)">
+    <div class="panel-backdrop" @onclick="Close"></div>
+    <aside class="panel" role="dialog" aria-label="Pannello conduttore">
+        <header class="panel-head">
+            <h2>Pannello conduttore</h2>
+            <button class="icon-btn" @onclick="Close" aria-label="Chiudi">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+        </header>
+
+        <div class="panel-body">
+            <section class="panel-section">
+                <h3>Sposta le pedine sul percorso</h3>
+                @foreach (var team in G.Teams)
+                {
+                    <div class="adjust-row adjust-row-inline" style="--team:@team.Color" @key="team.Id">
+                        <div class="adjust-team">
+                            <TeamAvatar Team="team" Size="sm" />
+                            <span class="adjust-name">@team.Name</span>
+                        </div>
+                        <div class="adjust-steps">
+                            <button class="step-btn" aria-label="@($"{team.Name}: indietro di una casella")" @onclick="() => Game.AdjustStepsAsync(team.Id, -1)">−1</button>
+                            <span class="adjust-score">@G.PositionOf(team.Id)</span>
+                            <button class="step-btn" aria-label="@($"{team.Name}: avanti di una casella")" @onclick="() => Game.AdjustStepsAsync(team.Id, 1)">+1</button>
+                        </div>
+                    </div>
+                }
+            </section>
+
+            @if (Phase is { } current)
+            {
+            <section class="panel-section">
+                <h3>Correggi i punti di questo gioco</h3>
+                @foreach (var team in G.Teams)
+                {
+                    var pending = _pending.GetValueOrDefault(team.Id);
+                    <div class="adjust-row" style="--team:@team.Color" @key="team.Id">
+                        <div class="adjust-team">
+                            <TeamAvatar Team="team" Size="sm" />
+                            <span class="adjust-name">@team.Name</span>
+                            <span class="adjust-score">@G.PhaseScoreOf(team.Id, current)</span>
+                        </div>
+                        <div class="adjust-controls">
+                            @foreach (var step in new[] { -10, -5, -1 })
+                            {
+                                <button class="step-btn" @onclick="() => Step(team.Id, step)">@($"−{-step}")</button>
+                            }
+                            <span class="adjust-pending @(pending > 0 ? "pos" : pending < 0 ? "neg" : "")">@(pending > 0 ? "+" : pending < 0 ? "−" : "")@Math.Abs(pending)</span>
+                            @foreach (var step in new[] { 1, 5, 10 })
+                            {
+                                <button class="step-btn" @onclick="() => Step(team.Id, step)">+@step</button>
+                            }
+                        </div>
+                        @if (pending != 0)
+                        {
+                            <div class="adjust-apply">
+                                <button class="btn btn-ghost btn-sm" @onclick="() => _pending.Remove(team.Id)">Annulla</button>
+                                <button class="btn btn-primary btn-sm" @onclick="() => Apply(team.Id)">Applica @(pending > 0 ? "+" : "−")@Math.Abs(pending)</button>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+            }
+
+            <section class="panel-section">
+                <h3>Registro</h3>
+                @if (G.Events.Count == 0)
+                {
+                    <p class="panel-empty">Ancora nessun punto e nessuna casella.</p>
+                }
+                else
+                {
+                    <ol class="log">
+                        @foreach (var ev in G.Events.AsEnumerable().Reverse())
+                        {
+                            var team = G.FindTeam(ev.TeamId);
+                            <li class="log-row @(ev.Revoked ? "log-revoked" : "")" style="--team:@(team?.Color ?? "#888")" @key="ev.Id">
+                                <span class="log-time">@ev.At.ToString("HH:mm")</span>
+                                <span class="log-team">@(team?.Name ?? "?")</span>
+                                <span class="log-note">@ev.Note</span>
+                                @if (ev.Steps != 0)
+                                {
+                                    <span class="log-points log-steps @(ev.Steps >= 0 ? "pos" : "neg")">@(ev.Steps >= 0 ? "+" : "−")@Math.Abs(ev.Steps) <small>@(Math.Abs(ev.Steps) == 1 ? "casella" : "caselle")</small></span>
+                                }
+                                else
+                                {
+                                    <span class="log-points @(ev.Points >= 0 ? "pos" : "neg")">@(ev.Points >= 0 ? "+" : "−")@Math.Abs(ev.Points) <small>@(Math.Abs(ev.Points) == 1 ? "punto" : "punti")</small></span>
+                                }
+                                @if (ev.Revoked)
+                                {
+                                    <button class="btn btn-ghost btn-xs" @onclick="() => Game.SetRevokedAsync(ev.Id, false)">Ripristina</button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-ghost btn-xs" @onclick="() => Game.SetRevokedAsync(ev.Id, true)">Annulla</button>
+                                }
+                            </li>
+                        }
+                    </ol>
+                }
+            </section>
+
+            <section class="panel-section">
+                <h3>Partita</h3>
+                <div class="panel-actions">
+                    <button class="btn btn-ghost" @onclick="GoHub">Vai al percorso</button>
+                    @if (Phase is { } p && G.StatusOf(p) != PhaseStatus.Completata)
+                    {
+                        <button class="btn btn-ghost" @onclick="() => _confirmClose = true">Concludi questo gioco</button>
+                    }
+                    <button class="btn @(G.DoubleSteps ? "btn-gold" : "btn-ghost")" @onclick="ToggleDouble">Caselle per gioco vinto: @(G.DoubleSteps ? "doppie" : "normali")</button>
+                    <button class="btn btn-ghost" @onclick="ToggleSound">Suoni: @(Game.SoundOn ? "attivi" : "spenti")</button>
+                    <button class="btn btn-ghost" @onclick="ToggleAwake">Schermo sempre acceso: @(_awake ? "sì" : "no")</button>
+                    <button class="btn btn-ghost" @onclick="Export">Esporta backup</button>
+                    <button class="btn btn-ghost" disabled="@(Game.Seen.Count == 0)" @onclick="() => _confirmForget = true">Dimentica le domande già uscite (@Game.Seen.Count)</button>
+                    <button class="btn btn-ko" @onclick="() => _confirmRestart = true">Riavvia la partita</button>
+                </div>
+                @if (_message is not null)
+                {
+                    <p class="panel-note">@_message</p>
+                }
+            </section>
+        </div>
+    </aside>
+</div>
+
+<ConfirmDialog Visible="_confirmClose" Title="Concludere il gioco?"
+               Message="Il gioco viene chiuso con i punti fatti finora, poi si va al percorso per far avanzare le pedine."
+               ConfirmText="Concludi gioco" OnConfirm="ClosePhase" OnCancel="() => _confirmClose = false" />
+
+<ConfirmDialog Visible="_confirmRestart" Title="Riavviare la partita da capo?"
+               Message="Le pedine tornano alla baita e tutti i giochi tornano da giocare, con le stesse squadre. Le domande già uscite non verranno riproposte."
+               ConfirmText="Riavvia" Danger="true" OnConfirm="Restart" OnCancel="() => _confirmRestart = false" />
+
+<ConfirmDialog Visible="_confirmForget" Title="Dimenticare le domande già uscite?"
+               Message="Le prossime partite potranno riproporre domande, parole e foto già viste. La partita in corso non cambia."
+               ConfirmText="Dimentica" OnConfirm="Forget" OnCancel="() => _confirmForget = false" />
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter] public PhaseKey? Phase { get; set; }
+    [Parameter] public EventCallback OnPhaseClosed { get; set; }
+
+    private GameState G => Game.Game!;
+    private readonly Dictionary<string, int> _pending = [];
+    private bool _confirmClose;
+    private bool _confirmForget;
+    private bool _confirmRestart;
+    private bool _awake;
+    private string? _message;
+
+    protected override void OnInitialized() => Game.Changed += OnChanged;
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private Task Close()
+    {
+        _message = null;
+        return OpenChanged.InvokeAsync(false);
+    }
+
+    private void Step(string teamId, int step) =>
+        _pending[teamId] = Math.Clamp(_pending.GetValueOrDefault(teamId) + step, -999, 999);
+
+    private async Task Apply(string teamId)
+    {
+        var points = _pending.GetValueOrDefault(teamId);
+        _pending.Remove(teamId);
+        await Game.AdjustAsync(teamId, points, Phase);
+    }
+
+    private void GoHub()
+    {
+        Nav.NavigateTo("gioco");
+        _ = OpenChanged.InvokeAsync(false);
+    }
+
+    private async Task ClosePhase()
+    {
+        _confirmClose = false;
+        if (Phase is { } p)
+        {
+            await Game.UpdateAsync(g => g.SetStatus(p, PhaseStatus.Completata));
+            await OnPhaseClosed.InvokeAsync();
+        }
+        await OpenChanged.InvokeAsync(false);
+        Nav.NavigateTo("gioco");
+    }
+
+    private Task ToggleSound() => Game.SetSoundAsync(!Game.SoundOn);
+
+    private async Task ToggleDouble()
+    {
+        await Game.UpdateAsync(g => g.DoubleSteps = !g.DoubleSteps);
+        _message = G.DoubleSteps
+            ? "Doppi punti attivi: dal prossimo gioco premiato le caselle valgono il doppio."
+            : "Punti normali: le caselle già assegnate non cambiano.";
+    }
+
+    private async Task Restart()
+    {
+        _confirmRestart = false;
+        await Game.RestartAsync();
+        await OpenChanged.InvokeAsync(false);
+        Nav.NavigateTo("gioco", forceLoad: true);
+    }
+
+    private async Task Forget()
+    {
+        _confirmForget = false;
+        await Game.ForgetSeenAsync();
+        _message = "Fatto: dalla prossima partita si riparte con tutti i contenuti.";
+    }
+
+    private async Task ToggleAwake()
+    {
+        try
+        {
+            _awake = await JS.InvokeAsync<bool>("bgScreen.keepAwake", !_awake);
+            _message = _awake ? null : "Lo schermo può spegnersi normalmente.";
+        }
+        catch (JSException)
+        {
+            _awake = false;
+            _message = "Questo browser non permette di tenere acceso lo schermo.";
+        }
+    }
+
+    private async Task Export()
+    {
+        var json = Game.ExportBackup();
+        var name = $"sfida-in-baita-{DateTime.Now:yyyy-MM-dd-HHmm}.json";
+        await JS.InvokeVoidAsync("bgFiles.download", name, json);
+        _message = $"Backup scaricato: {name}";
+    }
+
+    public void Dispose() => Game.Changed -= OnChanged;
+}

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Sfida in baita</title>
+    <base href="/" />
+    <script>
+        // Su GitHub Pages l'app vive in una sottocartella (https://utente.github.io/nome-repo/):
+        // il percorso base si adatta da solo, così index.html non va modificato dopo la compilazione.
+        (function () {
+            var m = location.pathname.match(/^\/[^\/]+\//);
+            if (/\.github\.io$/.test(location.hostname) && m) document.querySelector('base').href = m[0];
+        })();
+    </script>
+    <meta name="theme-color" content="#140826" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="preload" id="webassembly" />
+    <link rel="preload" href="fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/atkinson-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/app.css" />
+    <link href="manifest.webmanifest" rel="manifest" />
+    <link rel="icon" type="image/png" href="icon-192.png" />
+    <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
+    <script type="importmap"></script>
+</head>
+
+<body>
+    <div id="app">
+        <div class="boot">
+            <div class="boot-title">Sfida<br />in baita</div>
+            <div class="boot-bar"><span></span></div>
+            <div class="boot-text"></div>
+        </div>
+    </div>
+
+    <div id="blazor-error-ui">
+        Si è verificato un errore imprevisto. La partita è salvata.
+        <a href="." class="reload">Ricarica</a>
+        <span class="dismiss">✕</span>
+    </div>
+    <script src="js/qrcode.js"></script>
+    <script src="js/game.js"></script>
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+    <script>navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' });</script>
+</body>
+
+</html>

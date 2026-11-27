@@ -1,0 +1,14 @@
+<div class="shell">
+    <main class="shell-main center-stage">
+        <div class="notice notice-error">
+            <h1>Contenuti non caricati</h1>
+            <p>@Message</p>
+            <p class="notice-hint">Correggi il file nella cartella <code>wwwroot/data</code> e ricarica l’app.</p>
+            <a class="btn btn-primary" href="gioco">Vai al percorso</a>
+        </div>
+    </main>
+</div>
+
+@code {
+    [Parameter] public string? Message { get; set; }
+}

@@ -1,0 +1,89 @@
+@inject GameService Game
+
+@* Il percorso dalla baita alla vetta: un sentiero a tornanti con le pedine delle squadre. *@
+<div class="trail" role="img" aria-label="Percorso dalla baita alla vetta">
+    <svg class="trail-bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <polygon class="trail-peak trail-peak-far" points="0,100 0,62 14,40 26,58 40,22 55,50 68,30 84,56 100,36 100,100" />
+        <polygon class="trail-peak trail-peak-near" points="0,100 0,80 18,60 34,76 50,52 66,74 82,58 100,78 100,100" />
+        <polygon class="trail-snow" points="40,22 36.4,31 39,29.5 41,32.5 43.6,29 46,33" />
+        <polyline class="trail-line" points="@Line" />
+    </svg>
+
+    <div class="sq sq-start" style="left:@Fmt.Pct(Point(0).X / 100);top:@Fmt.Pct(Point(0).Y / 100)">
+        <span class="sq-icon" aria-hidden="true">🏠</span>
+        <span class="sq-label">Baita</span>
+    </div>
+
+    @for (var n = 1; n <= Content.Length; n++)
+    {
+        var p = Point(n);
+        var special = Content.SpecialAt(n);
+        var top = n == Content.Length;
+        <div class="sq @(top ? "sq-top" : "") @(special is null ? "" : $"sq-{special.Type.ToString().ToLowerInvariant()}")"
+             style="left:@Fmt.Pct(p.X / 100);top:@Fmt.Pct(p.Y / 100)" @key="n">
+            @if (top)
+            {
+                <span class="sq-icon" aria-hidden="true">🚩</span>
+                <span class="sq-label">Vetta</span>
+            }
+            else if (special is not null)
+            {
+                <span class="sq-icon" aria-hidden="true">@Icon(special.Type)</span>
+            }
+            else
+            {
+                <span class="sq-num">@n</span>
+            }
+        </div>
+    }
+
+    @foreach (var group in Game.Game!.Teams.GroupBy(t => Positions.GetValueOrDefault(t.Id)))
+    {
+        var p = Point(group.Key);
+        var count = group.Count();
+        var i = 0;
+        foreach (var team in group)
+        {
+            var shift = (i - (count - 1) / 2.0) * 30;
+            i++;
+            <div class="pawn @(team.Id == HighlightTeamId ? "pawn-on" : "")" @key="team.Id"
+                 style="left:@Fmt.Pct(p.X / 100);top:@Fmt.Pct(p.Y / 100);--shift:@Fmt.Inv(shift)px;--team:@team.Color"
+                 aria-label="@($"{team.Name}: casella {group.Key}")">
+                <TeamAvatar Team="team" Size="sm" />
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PathContent Content { get; set; } = default!;
+
+    /// <summary>Casella mostrata per ogni squadra (può essere a metà di un'animazione).</summary>
+    [Parameter, EditorRequired] public Dictionary<string, int> Positions { get; set; } = default!;
+    [Parameter] public string? HighlightTeamId { get; set; }
+
+    private const int Cols = 10;
+    private int Rows => Math.Max(2, (int)Math.Ceiling(Content.Length / (double)Cols));
+
+    /// <summary>Posizione (in percentuale) della casella n: tornanti dal basso verso l'alto.</summary>
+    private (double X, double Y) Point(int n)
+    {
+        if (n <= 0) return (4.5, 88);
+        n = Math.Min(n, Content.Length);
+        var row = (n - 1) / Cols;
+        var c = (n - 1) % Cols;
+        var col = row % 2 == 0 ? c : Cols - 1 - c;
+        return (14 + col * (81.0 / (Cols - 1)), 88 - row * (74.0 / (Rows - 1)));
+    }
+
+    private string Line => string.Join(" ", Enumerable.Range(0, Content.Length + 1)
+        .Select(n => Point(n)).Select(p => $"{Fmt.Inv(p.X)},{Fmt.Inv(p.Y)}"));
+
+    public static string Icon(SpecialType type) => type switch
+    {
+        SpecialType.Funivia => "🚡",
+        SpecialType.Valanga => "🌨️",
+        SpecialType.Festeggiati => "🎂",
+        _ => "🛖"
+    };
+}

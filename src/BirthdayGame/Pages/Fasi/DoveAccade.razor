@@ -1,0 +1,143 @@
+@page "/fase/dove-accade"
+@inherits PhasePage
+
+<PageTitle>Dove accade? · Sfida in baita</PageTitle>
+
+@if (!Ready)
+{
+    <Loading />
+}
+else if (Error is not null)
+{
+    <ContentError Message="@Error" />
+}
+else
+{
+    var s = _engine!.State;
+    var q = _engine.CurrentQuestion;
+    var answering = _engine.AnsweringTeamId;
+    <GameFrame Title="Dove accade?" Icon="🌍" Phase="PhaseKey.DoveAccade" HighlightTeamId="@(answering ?? s.WinnerTeamId)"
+               Subtitle="@(q is null ? "Gioco concluso" : $"Domanda {s.Cursor + 1} di {_engine.TotalQuestions}")">
+        <ChildContent>
+            @if (q is null)
+            {
+                <section class="stage stage-done">
+                    <PhaseSummary Phase="PhaseKey.DoveAccade" />
+                </section>
+            }
+            else if (!s.IntroSeen)
+            {
+                <section class="stage stage-intro">
+                    <h2 class="intro-title">Dove accade?</h2>
+                    <p class="intro-tip">Fatti assurdi, ma tutti veri: in quale paese succede? Quattro opzioni, una sola è giusta.</p>
+                    <ul class="intro-rules">
+                        <li>Ogni squadra ha @_engine.Content.QuestionsPerTeam domande sue, a turno.</li>
+                        <li>Risposta giusta: @(_engine.Content.Points == 1 ? "1 punto" : $"{_engine.Content.Points} punti").</li>
+                        <li>Risposta sbagliata: la squadra successiva può rubare il punto, scegliendo tra le opzioni rimaste.</li>
+                        <li>Se sbagliano tutte, nessun punto. Dopo ogni domanda si scopre perché.</li>
+                    </ul>
+                </section>
+            }
+            else
+            {
+                <section class="stage stage-where @FlashClass" @key="FlashKey">
+                    @if (answering is not null)
+                    {
+                        <TurnBanner Team="TeamOf(answering)" Text="@(_engine.IsSteal ? "può rubare il punto" : "è la vostra domanda")" />
+                    }
+                    else if (s.WinnerTeamId is not null)
+                    {
+                        <p class="where-result ok">Punto a @TeamOf(s.WinnerTeamId).Name</p>
+                    }
+                    else
+                    {
+                        <p class="where-result ko">Nessuno l’ha saputa: zero punti</p>
+                    }
+
+                    <p class="q-text where-question">@q.Question</p>
+
+                    <div class="where-options">
+                        @for (var i = 0; i < q.Options.Count; i++)
+                        {
+                            var index = i;
+                            var wrong = s.WrongOptions.Contains(i);
+                            var right = s.Resolved && i == q.Correct;
+                            <button class="where-option @(wrong ? "where-wrong" : "") @(right ? "where-right" : "")"
+                                    disabled="@(wrong || s.Resolved)" @onclick="() => Choose(index)">
+                                <span class="where-letter">@((char)('A' + i))</span>
+                                <span class="where-text">@q.Options[i]</span>
+                            </button>
+                        }
+                    </div>
+
+                    @if (s.Resolved && !string.IsNullOrWhiteSpace(q.Detail))
+                    {
+                        <aside class="where-detail">
+                            <strong>@q.Options[q.Correct]: ecco perché</strong>
+                            <p>@q.Detail</p>
+                        </aside>
+                    }
+                </section>
+            }
+        </ChildContent>
+        <HostBar>
+            @if (q is null)
+            {
+                <div class="host-left"></div>
+                <div class="host-right"><button class="btn btn-primary btn-lg" @onclick="GoHub">Vai al percorso</button></div>
+            }
+            else if (!s.IntroSeen)
+            {
+                <div class="host-left"></div>
+                <div class="host-right"><button class="btn btn-gold btn-xl" @onclick="Begin">Vai alle domande</button></div>
+            }
+            else if (s.Resolved)
+            {
+                <div class="host-left"></div>
+                <div class="host-right"><button class="btn btn-primary btn-lg" @onclick="Next">@(s.Cursor + 1 >= _engine.TotalQuestions ? "Concludi il gioco" : "Prossima domanda")</button></div>
+            }
+            else
+            {
+                <div class="host-left"></div>
+                <div class="host-right"><span class="host-hint">Tocca la risposta data dalla squadra</span></div>
+            }
+        </HostBar>
+    </GameFrame>
+}
+
+@code {
+    private DoveAccadeEngine? _engine;
+
+    protected override PhaseKey Phase => PhaseKey.DoveAccade;
+
+    protected override async Task<string?> InitAsync()
+    {
+        var content = await Content.DoveAccadeAsync();
+        if (content.Value is null) return content.Error;
+        if (content.Value.Questions.Count == 0) return "Il file dove-accade.json non contiene domande.";
+        _engine = new DoveAccadeEngine(G, content.Value, Game.Seen);
+        _engine.EnsureStarted();
+        return null;
+    }
+
+    private async Task Begin()
+    {
+        _engine!.State.IntroSeen = true;
+        await SaveAsync();
+    }
+
+    private async Task Choose(int option)
+    {
+        var outcome = _engine!.Choose(option);
+        if (outcome == DoveAccadeOutcome.None) return;
+        await SaveAsync();
+        Flash(outcome == DoveAccadeOutcome.Correct);
+        await Sound.PlayAsync(outcome == DoveAccadeOutcome.Correct ? "correct" : "wrong");
+    }
+
+    private async Task Next()
+    {
+        _engine!.Next();
+        await SaveAsync();
+    }
+}

@@ -1,0 +1,119 @@
+{
+  // Ogni coppia: due parole; "correct" è la posizione (0 o 1) di quella collegata alla soluzione, l'altra è una trappola.
+  // "explanation" compare accanto all'indizio quando si rivela la soluzione.
+  // A ogni partita le ghigliottine vengono estratte a caso, prima quelle mai uscite. Per aggiungerne, copia un blocco e cambia id.
+  "startingPrize": 100,
+  "finalSeconds": 60,
+  "puzzles": [
+    {
+      "id": "gh-parola", "answer": "Parola",
+      "pairs": [
+        {"options": ["Zia", "Mia"], "correct": 1, "explanation": "Parola mia!"},
+        {"options": ["Prendere", "Comprare"], "correct": 0, "explanation": "Prendere la parola"},
+        {"options": ["Ordine", "Disordine"], "correct": 0, "explanation": "Parola d’ordine"},
+        {"options": ["Prigione", "Libertà"], "correct": 1, "explanation": "Libertà di parola"},
+        {"options": ["Riposo", "Conforto"], "correct": 1, "explanation": "Parola di conforto"}
+      ]
+    },
+    {
+      "id": "gh-copia", "answer": "Copia",
+      "pairs": [
+        {"options": ["Togliere", "Mettere"], "correct": 1, "explanation": "Mettere in copia (in una email)"},
+        {"options": ["Chiave", "Serratura"], "correct": 0, "explanation": "Copia della chiave"},
+        {"options": ["Digitale", "Solare"], "correct": 0, "explanation": "Copia digitale"},
+        {"options": ["Suo padre", "Suo cugino"], "correct": 0, "explanation": "È la copia di suo padre"},
+        {"options": ["Finalista", "Campione"], "correct": 1, "explanation": "Copia campione"}
+      ]
+    },
+    {
+      "id": "gh-fuori", "answer": "Fuori",
+      "pairs": [
+        {"options": ["Fumo", "Fuoco"], "correct": 1, "explanation": "Fuori fuoco"},
+        {"options": ["Scena", "Sipario"], "correct": 0, "explanation": "Fuori scena"},
+        {"options": ["Linea", "Curva"], "correct": 0, "explanation": "Fuori linea"},
+        {"options": ["Gioco", "Giocattolo"], "correct": 0, "explanation": "Fuorigioco"},
+        {"options": ["Corso", "Viale"], "correct": 0, "explanation": "Fuori corso"}
+      ]
+    },
+    {
+      "id": "gh-segnale", "answer": "Segnale",
+      "pairs": [
+        {"options": ["Verticale", "Diagonale"], "correct": 0, "explanation": "Segnale verticale (stradale)"},
+        {"options": ["Mezzo", "Inizio"], "correct": 1, "explanation": "Segnale d’inizio"},
+        {"options": ["Quantità", "Qualità"], "correct": 1, "explanation": "Qualità del segnale"},
+        {"options": ["Ripresa", "Caduta"], "correct": 0, "explanation": "Segnale di ripresa"},
+        {"options": ["Chitarra", "Tromba"], "correct": 1, "explanation": "Segnale di tromba"}
+      ]
+    },
+    {
+      "id": "gh-vicino", "answer": "Vicino",
+      "pairs": [
+        {"options": ["Soluzione", "Equazione"], "correct": 0, "explanation": "Vicino alla soluzione"},
+        {"options": ["Furbo", "Cattivo"], "correct": 1, "explanation": "Cattivo vicino"},
+        {"options": ["13", "50"], "correct": 1, "explanation": "Vicino ai 50 anni"},
+        {"options": ["Fine", "Pausa"], "correct": 0, "explanation": "Vicino alla fine"},
+        {"options": ["Collega", "Parente"], "correct": 1, "explanation": "Parente vicino"}
+      ]
+    },
+    {
+      "id": "gh-buona", "answer": "Buona",
+      "pairs": [
+        {"options": ["Gamba", "Caviglia"], "correct": 0, "explanation": "Essere di buona gamba"},
+        {"options": ["Racchetta", "Palla"], "correct": 1, "explanation": "Palla buona"},
+        {"options": ["Cometa", "Stella"], "correct": 1, "explanation": "«Sotto una buona stella», film di Verdone"},
+        {"options": ["Rotonda", "Strada"], "correct": 1, "explanation": "Sulla buona strada"},
+        {"options": ["Opera", "Balletto"], "correct": 0, "explanation": "Opera buona"}
+      ]
+    },
+    {
+      "id": "gh-fantasia", "answer": "Fantasia",
+      "pairs": [
+        {"options": ["Museo", "Opera"], "correct": 1, "explanation": "Opera di fantasia"},
+        {"options": ["Volo", "Atterraggio"], "correct": 0, "explanation": "Volo di fantasia"},
+        {"options": ["Pura", "Sporca"], "correct": 0, "explanation": "Pura fantasia"},
+        {"options": ["Ortaggio", "Frutto"], "correct": 1, "explanation": "Frutto della fantasia"},
+        {"options": ["Musicale", "Postale"], "correct": 0, "explanation": "Fantasia musicale"}
+      ]
+    },
+    {
+      "id": "gh-valutazione", "answer": "Valutazione",
+      "pairs": [
+        {"options": ["Tetto", "Casa"], "correct": 1, "explanation": "Valutazione della casa"},
+        {"options": ["Danno", "Beffa"], "correct": 0, "explanation": "Valutazione del danno"},
+        {"options": ["Brividi", "Rischi"], "correct": 1, "explanation": "Valutazione dei rischi"},
+        {"options": ["Rotto", "Usato"], "correct": 1, "explanation": "Valutazione dell’usato"},
+        {"options": ["Dizionario", "Questionario"], "correct": 1, "explanation": "Questionario di valutazione"}
+      ]
+    },
+    {
+      "id": "gh-rete", "answer": "Rete",
+      "pairs": [
+        {"options": ["Assenza", "Vacanza"], "correct": 0, "explanation": "Assenza di rete (di segnale)"},
+        {"options": ["Segreta", "Privata"], "correct": 1, "explanation": "Rete privata"},
+        {"options": ["Nazione", "Popolo"], "correct": 1, "explanation": "Il popolo della rete"},
+        {"options": ["Protezione", "Corazza"], "correct": 0, "explanation": "Rete di protezione"},
+        {"options": ["Lenti", "Contatti"], "correct": 1, "explanation": "Rete di contatti"}
+      ]
+    },
+    {
+      "id": "gh-messaggio", "answer": "Messaggio",
+      "pairs": [
+        {"options": ["Automatico", "Meccanico"], "correct": 0, "explanation": "Messaggio automatico"},
+        {"options": ["Cogliere", "Seminare"], "correct": 0, "explanation": "Cogliere il messaggio"},
+        {"options": ["Buonanotte", "Ninnananna"], "correct": 0, "explanation": "Messaggio della buonanotte"},
+        {"options": ["Copertina", "Testo"], "correct": 1, "explanation": "Messaggio di testo"},
+        {"options": ["Speranza", "Illusione"], "correct": 0, "explanation": "Messaggio di speranza"}
+      ]
+    },
+    {
+      "id": "gh-tre", "answer": "Tre",
+      "pairs": [
+        {"options": ["Zero", "Due"], "correct": 1, "explanation": "Non c’è due senza tre"},
+        {"options": ["Capitoli", "Volumi"], "correct": 1, "explanation": "Auto a tre volumi"},
+        {"options": ["Ottavi", "Quarti"], "correct": 1, "explanation": "Tre quarti (giacca o cappotto)"},
+        {"options": ["Cugine", "Sorelle"], "correct": 1, "explanation": "«Tre sorelle», dramma di Čechov"},
+        {"options": ["Formula", "Ricetta"], "correct": 0, "explanation": "Formula 3"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+@page "/fase/ghigliottina"
+@inherits PhasePage
+
+<PageTitle>Ghigliottina · Sfida in baita</PageTitle>
+
+@if (!Ready)
+{
+    <Loading />
+}
+else if (Error is not null)
+{
+    <ContentError Message="@Error" />
+}
+else
+{
+    var turn = _engine!.Current;
+    var puzzle = _engine.Puzzle;
+    <GameFrame Title="Ghigliottina" Icon="🪓" Phase="PhaseKey.Ghigliottina" HighlightTeamId="@turn?.TeamId"
+               Subtitle="@(turn is null ? "Gioco concluso" : $"Squadra {_engine.State.TeamPos + 1} di {_engine.State.TeamOrder.Count}")">
+        <ChildContent>
+            @if (turn is null || puzzle is null)
+            {
+                <section class="stage stage-done">
+                    <PhaseSummary Phase="PhaseKey.Ghigliottina" />
+                </section>
+            }
+            else if (turn.Stage == GhigliottinaStage.Intro)
+            {
+                <section class="stage stage-intro">
+                    <TurnBanner Team="TeamOf(turn.TeamId)" Text="@($"montepremi iniziale {turn.Prize} punti")" />
+                    <p class="intro-tip">Cinque coppie di parole: scegliete quella che porta alla soluzione. Ogni scelta sbagliata dimezza il montepremi.</p>
+                    @if (_engine.NotEnoughPuzzles)
+                    {
+                        <p class="notice notice-warn">Ci sono meno ghigliottine che squadre: alcune verranno ripetute. Aggiungine in ghigliottina.json.</p>
+                    }
+                </section>
+            }
+            else
+            {
+                <section class="stage stage-ghigliottina @FlashClass" @key="FlashKey">
+                    <div class="prize @(_halved ? "prize-cut" : "")" @key="_prizeKey">
+                        <span class="prize-label">Montepremi</span>
+                        <span class="prize-value">@turn.Prize</span>
+                    </div>
+
+                    @if (turn.Stage == GhigliottinaStage.Choosing)
+                    {
+                        <ol class="pairs">
+                            @for (var i = 0; i < puzzle.Pairs.Count; i++)
+                            {
+                                var pair = puzzle.Pairs[i];
+                                var index = i;
+                                if (i < turn.Chosen.Count)
+                                {
+                                    var picked = turn.Chosen[i];
+                                    var ok = picked == pair.Correct;
+                                    <li class="pair pair-done @(ok ? "pair-ok" : "pair-ko")">
+                                        <span class="pair-word pair-correct">@pair.Options[pair.Correct]</span>
+                                        @if (!ok)
+                                        {
+                                            <span class="pair-word pair-wrong">@pair.Options[picked]</span>
+                                        }
+                                    </li>
+                                }
+                                else if (i == turn.Chosen.Count)
+                                {
+                                    <li class="pair pair-current">
+                                        <button class="pair-option" @onclick="() => Choose(0)">@pair.Options[0]</button>
+                                        <span class="pair-or">o</span>
+                                        <button class="pair-option" @onclick="() => Choose(1)">@pair.Options[1]</button>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li class="pair pair-next"><span>?</span><span>?</span></li>
+                                }
+                            }
+                        </ol>
+                    }
+                    else
+                    {
+                        <div class="final">
+                            @{ var revealed = turn.Stage is GhigliottinaStage.Revealed or GhigliottinaStage.Done; }
+                            <ol class="clues @(revealed ? "clues-explained" : "")">
+                                @foreach (var clue in _engine.ClueDetails)
+                                {
+                                    <li>
+                                        <span class="clue-word">@clue.Word</span>
+                                        @if (revealed && !string.IsNullOrWhiteSpace(clue.Why))
+                                        {
+                                            <span class="clue-why">@clue.Why</span>
+                                        }
+                                    </li>
+                                }
+                            </ol>
+                            <div class="final-side">
+                                @if (turn.Stage == GhigliottinaStage.Final)
+                                {
+                                    <TimerRing Remaining="turn.FinalRemaining" Total="_engine.Content.FinalSeconds" Size="md" />
+                                }
+                                <AnswerBox Shown="turn.Stage is GhigliottinaStage.Revealed or GhigliottinaStage.Done" Answer="@puzzle.Answer" />
+                                @if (turn.Stage == GhigliottinaStage.Done)
+                                {
+                                    <p class="final-result @(turn.Correct == true ? "ok" : "ko")">
+                                        @(turn.Correct == true ? $"+{turn.Prize} punti" : "Niente punti")
+                                    </p>
+                                }
+                            </div>
+                        </div>
+                    }
+                </section>
+            }
+        </ChildContent>
+        <HostBar>
+            @if (turn is null)
+            {
+                <div class="host-left"></div>
+                <div class="host-right"><button class="btn btn-primary btn-lg" @onclick="GoHub">Vai al percorso</button></div>
+            }
+            else if (turn.Stage == GhigliottinaStage.Intro)
+            {
+                <div class="host-left"></div>
+                <div class="host-right"><button class="btn btn-gold btn-xl" @onclick="Begin">Inizia</button></div>
+            }
+            else if (turn.Stage == GhigliottinaStage.Choosing)
+            {
+                <div class="host-left"><span class="host-hint">Tocca la parola scelta dalla squadra</span></div>
+                <div class="host-right"></div>
+            }
+            else if (turn.Stage == GhigliottinaStage.Final)
+            {
+                <div class="host-left">
+                    @if (turn.TimerStage == TimedStage.Running)
+                    {
+                        <button class="btn btn-ghost" @onclick="PauseTimer">Pausa</button>
+                    }
+                    else if (turn.TimerStage != TimedStage.TimeUp)
+                    {
+                        <button class="btn btn-ghost" @onclick="StartTimer">@(turn.TimerStage == TimedStage.Paused ? "Riprendi il tempo" : "Avvia il tempo")</button>
+                    }
+                </div>
+                <div class="host-right"><button class="btn btn-gold btn-lg" @onclick="ShowAnswer">Mostra risposta</button></div>
+            }
+            else if (turn.Stage == GhigliottinaStage.Revealed)
+            {
+                <div class="host-left"></div>
+                <div class="host-right">
+                    <button class="btn btn-ko btn-lg" @onclick="() => Resolve(false)">Sbagliata</button>
+                    <button class="btn btn-ok btn-lg" @onclick="() => Resolve(true)">Corretta</button>
+                </div>
+            }
+            else
+            {
+                <div class="host-left"></div>
+                <div class="host-right">
+                    <button class="btn btn-primary btn-lg" @onclick="NextTeam">@(_engine.State.TeamPos + 1 >= _engine.State.TeamOrder.Count ? "Concludi il gioco" : "Squadra successiva")</button>
+                </div>
+            }
+        </HostBar>
+    </GameFrame>
+}
+
+@code {
+    private GhigliottinaEngine? _engine;
+    private bool _halved;
+    private int _prizeKey;
+
+    protected override PhaseKey Phase => PhaseKey.Ghigliottina;
+
+    protected override async Task<string?> InitAsync()
+    {
+        var content = await Content.GhigliottinaAsync();
+        if (content.Value is null) return content.Error;
+        if (content.Value.Puzzles.Count == 0) return "Il file ghigliottina.json non contiene ghigliottine.";
+        var invalid = content.Value.Puzzles.FirstOrDefault(p => p.Pairs.Count == 0 || p.Pairs.Any(x => x.Options.Count != 2 || x.Correct is < 0 or > 1));
+        if (invalid is not null) return $"La ghigliottina «{invalid.Id}» ha coppie non valide: servono due parole e \"correct\" 0 o 1.";
+        _engine = new GhigliottinaEngine(G, content.Value, Game.Seen);
+        _engine.EnsureStarted();
+        return null;
+    }
+
+    private async Task Begin()
+    {
+        _engine!.Begin();
+        await SaveAsync();
+    }
+
+    private async Task Choose(int option)
+    {
+        var result = _engine!.Choose(option);
+        if (result is null) return;
+        await SaveAsync();
+        _halved = !result.WasCorrect;
+        _prizeKey++;
+        Flash(result.WasCorrect);
+        await Sound.PlayAsync(result.WasCorrect ? "correct" : "halve");
+    }
+
+    private async Task StartTimer()
+    {
+        _engine!.StartTimer();
+        await SaveAsync();
+        Clock.Start(dt => ClockTickAsync(_engine.Tick, () => _engine.Current?.FinalRemaining ?? 0, dt));
+    }
+
+    private async Task PauseTimer()
+    {
+        Clock.Stop();
+        _engine!.PauseTimer();
+        await SaveAsync();
+    }
+
+    private async Task ShowAnswer()
+    {
+        Clock.Stop();
+        _engine!.ShowAnswer();
+        await SaveAsync();
+        await Sound.PlayAsync("reveal");
+    }
+
+    private async Task Resolve(bool correct)
+    {
+        _engine!.Resolve(correct);
+        await SaveAsync();
+        Flash(correct);
+        await Sound.PlayAsync(correct ? "fanfare" : "wrong");
+    }
+
+    private async Task NextTeam()
+    {
+        _engine!.NextTeam();
+        _halved = false;
+        await SaveAsync();
+    }
+}

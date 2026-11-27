@@ -1,0 +1,23 @@
+<div class="timer @(Remaining <= 10 && Remaining > 0 ? "timer-warn" : "") @(Remaining <= 0 ? "timer-done" : "") timer-@Size" role="timer" aria-label="@($"{Whole} secondi")">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="timer-track" cx="60" cy="60" r="52" />
+        <circle class="timer-fill" cx="60" cy="60" r="52"
+                style="stroke-dasharray:@Circumference.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);stroke-dashoffset:@Offset.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" />
+    </svg>
+    <span class="timer-value">@Whole</span>
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <span class="timer-label">@Label</span>
+    }
+</div>
+
+@code {
+    [Parameter] public double Remaining { get; set; }
+    [Parameter] public double Total { get; set; } = 60;
+    [Parameter] public string Size { get; set; } = "lg";
+    [Parameter] public string? Label { get; set; }
+
+    private const double Circumference = 2 * Math.PI * 52;
+    private int Whole => (int)Math.Ceiling(Math.Max(0, Remaining));
+    private double Offset => Circumference * (1 - Math.Clamp(Total <= 0 ? 0 : Remaining / Total, 0, 1));
+}

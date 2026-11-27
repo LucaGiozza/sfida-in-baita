@@ -1,0 +1,33 @@
+@inherits LayoutComponentBase
+@inject NavigationManager Nav
+
+<ErrorBoundary @ref="_boundary">
+    <ChildContent>
+        @Body
+    </ChildContent>
+    <ErrorContent Context="ex">
+        <div class="crash">
+            <div class="crash-card">
+                <h1>Qualcosa si è inceppato</h1>
+                <p>La partita è salvata: nessun punto è andato perso. Riprova o torna alla scaletta.</p>
+                <div class="crash-actions">
+                    <button class="btn btn-ghost" @onclick="Retry">Riprova</button>
+                    <button class="btn btn-primary" @onclick="GoHub">Torna alla scaletta</button>
+                </div>
+                <details class="crash-details"><summary>Dettagli tecnici</summary><pre>@ex.Message</pre></details>
+            </div>
+        </div>
+    </ErrorContent>
+</ErrorBoundary>
+
+@code {
+    private ErrorBoundary? _boundary;
+
+    private void Retry() => _boundary?.Recover();
+
+    private void GoHub()
+    {
+        _boundary?.Recover();
+        Nav.NavigateTo("gioco");
+    }
+}

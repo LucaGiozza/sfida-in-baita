@@ -1,0 +1,154 @@
+{
+  // Il percorso dalla baita (casella 0) alla vetta (casella "length"). Vince chi arriva più in alto;
+  // finiti i giochi si può fare un altro giro con domande nuove, finché qualcuno arriva in vetta.
+  // stepsByPlacement: caselle per il primo, secondo, terzo, quarto classificato di ogni gioco (chi fa zero punti non avanza).
+  // Caselle speciali "Festeggiati" (la torta): domanda sui festeggiati, che giudicano se è giusta.
+  //   Giusta = avanti di festeggiatiSteps; sbagliata = indietro di festeggiatiWrongSteps.
+  //   Le domande si scrivono nell'app (schermata iniziale > Domande sui festeggiati);
+  //   "bonusQuestions" qui sotto sono solo la riserva se quelle finiscono.
+  // Altri tipi disponibili: "Funivia" (avanti di funiviaSteps), "Valanga" (indietro di valangaSteps), "Rifugio" (domanda di riserva, +rifugioSteps).
+  "length": 30,
+  "stepsByPlacementTwoTeams": [5, 2],
+  "stepsByPlacement": [
+    5,
+    3,
+    1,
+    0
+  ],
+  "funiviaSteps": 2,
+  "valangaSteps": 1,
+  "rifugioSteps": 1,
+  "festeggiatiSteps": 2,
+  "festeggiatiWrongSteps": 2,
+  "specials": [
+    {
+      "square": 3,
+      "type": "Festeggiati"
+    },
+    {
+      "square": 6,
+      "type": "Festeggiati"
+    },
+    {
+      "square": 10,
+      "type": "Festeggiati"
+    },
+    {
+      "square": 13,
+      "type": "Festeggiati"
+    },
+    {
+      "square": 17,
+      "type": "Festeggiati"
+    },
+    {
+      "square": 21,
+      "type": "Festeggiati"
+    },
+    {
+      "square": 24,
+      "type": "Festeggiati"
+    },
+    {
+      "square": 27,
+      "type": "Festeggiati"
+    }
+  ],
+  "bonusQuestions": [
+    {
+      "id": "b-01",
+      "question": "Qual è la capitale dell’Italia?",
+      "answer": "Roma"
+    },
+    {
+      "id": "b-02",
+      "question": "Quanti giorni ci sono in una settimana?",
+      "answer": "7"
+    },
+    {
+      "id": "b-03",
+      "question": "Di che colore è la neve?",
+      "answer": "Bianca"
+    },
+    {
+      "id": "b-04",
+      "question": "Quale animale dice «miao»?",
+      "answer": "Il gatto"
+    },
+    {
+      "id": "b-05",
+      "question": "Quanto fa 9 per 9?",
+      "answer": "81"
+    },
+    {
+      "id": "b-06",
+      "question": "Quale stagione viene dopo l’inverno?",
+      "answer": "La primavera"
+    },
+    {
+      "id": "b-07",
+      "question": "Qual è il primo mese dell’anno?",
+      "answer": "Gennaio"
+    },
+    {
+      "id": "b-08",
+      "question": "Quante ruote ha una bicicletta?",
+      "answer": "2"
+    },
+    {
+      "id": "b-09",
+      "question": "In quale città si trova la Torre Eiffel?",
+      "answer": "Parigi"
+    },
+    {
+      "id": "b-10",
+      "question": "Quale pianeta abitiamo?",
+      "answer": "La Terra"
+    },
+    {
+      "id": "b-11",
+      "question": "Quanti minuti ci sono in un’ora?",
+      "answer": "60"
+    },
+    {
+      "id": "b-12",
+      "question": "Di che colore è il sole nei disegni dei bambini?",
+      "answer": "Giallo"
+    },
+    {
+      "id": "b-13",
+      "question": "Quale frutto cade in testa a Newton nella leggenda?",
+      "answer": "La mela"
+    },
+    {
+      "id": "b-14",
+      "question": "Quante dita hanno due mani?",
+      "answer": "10"
+    },
+    {
+      "id": "b-15",
+      "question": "Quale animale è il re della foresta?",
+      "answer": "Il leone"
+    },
+    {
+      "id": "b-16",
+      "question": "Come si chiama l’acqua allo stato solido?",
+      "answer": "Ghiaccio"
+    },
+    {
+      "id": "b-17",
+      "question": "Quale bevanda calda si prepara con la moka?",
+      "answer": "Il caffè"
+    },
+    {
+      "id": "b-18",
+      "question": "Quanti sono i moschettieri nel titolo del romanzo di Dumas?",
+      "answer": "3"
+    },
+    {
+      "id": "b-19",
+      "question": "In quale mese si festeggia il Natale?",
+      "answer": "Dicembre"
+    }
+  ]
+}

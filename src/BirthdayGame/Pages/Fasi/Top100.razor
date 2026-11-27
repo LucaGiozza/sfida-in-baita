@@ -1,0 +1,227 @@
+@page "/fase/top100"
+@inherits PhasePage
+@using BirthdayGame.Core.Logic
+
+<PageTitle>Top 100 · Sfida in baita</PageTitle>
+
+@if (!Ready)
+{
+    <Loading />
+}
+else if (Error is not null)
+{
+    <ContentError Message="@Error" />
+}
+else
+{
+    var s = _engine!.State;
+    var list = _engine.CurrentList;
+    var teamId = _engine.CurrentTeamId;
+    var finished = _engine.CurrentListFinished;
+    <GameFrame Title="Top 100" Icon="💯" Phase="PhaseKey.Top100" HighlightTeamId="@teamId"
+               Subtitle="@(_engine.IsComplete && list is null ? "Gioco concluso" : $"{s.DoneListIds.Count} di {_engine.PicksPerRound} classifiche giocate")">
+        <ChildContent>
+            @if (list is null && _engine.IsComplete)
+            {
+                <section class="stage stage-done">
+                    <PhaseSummary Phase="PhaseKey.Top100" />
+                </section>
+            }
+            else if (list is null)
+            {
+                <div class="top-choose">
+                    @{
+                        var picker = _engine.PickerTeamId;
+                        var chosen = s.DoneListIds.Count;
+                    }
+                    @if (picker is not null)
+                    {
+                        <TurnBanner Team="TeamOf(picker)" Text="@($"scegliete la classifica {chosen + 1} di {_engine.PicksPerRound} · due risposte a testa: la 1ª vale 1 punto, la 100ª ne vale 100")" />
+                    }
+                    <div class="top-tiles">
+                        @foreach (var l in _engine.AllLists)
+                        {
+                            var id = l.Id;
+                            var done = _engine.IsDone(id);
+                            var can = _engine.CanChoose(id);
+                            <button class="top-tile @(done ? "top-tile-done" : "") @(!done && !can ? "top-tile-off" : "")" disabled="@(!can)" @onclick="() => Open(id)" @key="id">
+                                <span class="top-tile-title">@l.Title</span>
+                                @if (done)
+                                {
+                                    <span class="top-tile-scores">
+                                        @foreach (var t in G.Teams)
+                                        {
+                                            <span style="--team:@t.Color"><TeamAvatar Team="t" Size="xs" /> @_engine.PointsIn(id, t.Id)</span>
+                                        }
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="top-tile-go">@(can ? "Gioca" : "Già giocata")</span>
+                                }
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
+            else
+            {
+                var answers = _engine.AnswersFor(list.Id).ToList();
+                <div class="top-play">
+                    <section class="top-info">
+                        <h2 class="top-title">@list.Title</h2>
+                        @if (!string.IsNullOrWhiteSpace(list.Note))
+                        {
+                            <p class="top-note">@list.Note</p>
+                        }
+                        @if (teamId is not null)
+                        {
+                            <TurnBanner Team="TeamOf(teamId)" Text="@($"risposta {_engine.AnswerNumber} di {_engine.Content.AnswersPerTeam}")" />
+                        }
+                        else
+                        {
+                            <p class="timeup">Classifica chiusa</p>
+                        }
+                        <ol class="top-answers" aria-label="Risposte date">
+                            @foreach (var a in answers)
+                            {
+                                var t = TeamOf(a.TeamId);
+                                <li style="--team:@t.Color" class="@(a.Rank == 0 ? "top-miss" : "")">
+                                    <TeamAvatar Team="t" Size="xs" />
+                                    <span class="ta-item">@(string.IsNullOrWhiteSpace(a.Item) ? "Fuori classifica" : a.Item)</span>
+                                    <span class="ta-rank">@(a.Rank == 0 ? "fuori" : $"{a.Rank}ª")</span>
+                                    <span class="ta-points">@(a.Rank == 0 ? "0" : $"+{a.Points}")</span>
+                                </li>
+                            }
+                        </ol>
+                    </section>
+
+                    <section class="top-list">
+                        @if (!s.ListShown)
+                        {
+                            <div class="top-hidden">
+                                <span aria-hidden="true">🙈</span>
+                                <p>La classifica è nascosta. Mostrala solo quando lo schermo lo vedi soltanto tu.</p>
+                            </div>
+                        }
+                        else
+                        {
+                            <label class="top-search">
+                                <span>Cerca la risposta</span>
+                                <input type="search" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+                                       placeholder="Scrivi quello che hanno detto" value="@_query" @oninput="e => _query = e.Value?.ToString() ?? string.Empty" />
+                            </label>
+                            var rows = list.Items.Select((item, i) => (Item: item, Rank: i + 1)).Where(x => TextMatch.Contains(x.Item, _query)).ToList();
+                            <ol class="top-rows">
+                                @foreach (var row in rows)
+                                {
+                                    var rank = row.Rank;
+                                    var taken = _engine.TakenBy(list.Id, rank);
+                                    <li class="top-row @(taken is not null ? "top-row-taken" : "")" @key="rank">
+                                        <span class="tr-rank">@rank</span>
+                                        <span class="tr-item">@row.Item</span>
+                                        @if (taken is not null)
+                                        {
+                                            <TeamAvatar Team="TeamOf(taken.TeamId)" Size="xs" />
+                                        }
+                                        else if (teamId is not null)
+                                        {
+                                            <button class="btn btn-ok btn-sm tr-give" @onclick="() => Give(rank)" aria-label="@($"Assegna {rank} punti per {row.Item}")">+@rank</button>
+                                        }
+                                    </li>
+                                }
+                            </ol>
+                            @if (rows.Count == 0)
+                            {
+                                <p class="top-empty">Nessuna voce corrisponde: non è in classifica.</p>
+                            }
+                        }
+                    </section>
+                </div>
+            }
+        </ChildContent>
+        <HostBar>
+            @if (list is null && _engine.IsComplete)
+            {
+                <div class="host-left"></div>
+                <div class="host-right"><button class="btn btn-primary btn-lg" @onclick="GoHub">Vai al percorso</button></div>
+            }
+            else if (list is null)
+            {
+                <div class="host-left"></div>
+                <div class="host-right"><span class="host-hint">Scegli una classifica</span></div>
+            }
+            else if (finished)
+            {
+                <div class="host-left"></div>
+                <div class="host-right"><button class="btn btn-primary btn-lg" @onclick="Close">@(_engine.IsComplete ? "Vedi il riepilogo" : "Torna alle classifiche")</button></div>
+            }
+            else
+            {
+                <div class="host-left">
+                    @if (s.TurnInList == 0)
+                    {
+                        <button class="btn btn-ghost" @onclick="Cancel">Cambia classifica</button>
+                    }
+                </div>
+                <div class="host-right">
+                    <button class="btn btn-ko btn-lg" @onclick="() => Give(0)">Non è in classifica</button>
+                    @if (!s.ListShown)
+                    {
+                        <button class="btn btn-gold btn-lg" @onclick="Show">Mostra lista</button>
+                    }
+                </div>
+            }
+        </HostBar>
+    </GameFrame>
+}
+
+@code {
+    private Top100Engine? _engine;
+    private string _query = "";
+
+    protected override PhaseKey Phase => PhaseKey.Top100;
+
+    protected override async Task<string?> InitAsync()
+    {
+        var content = await Content.Top100Async();
+        if (content.Value is null) return content.Error;
+        if (content.Value.Lists.Count == 0) return "Il file top100.json non contiene classifiche.";
+        _engine = new Top100Engine(G, content.Value, Game.Seen);
+        _engine.EnsureStarted();
+        return null;
+    }
+
+    private async Task Open(string id)
+    {
+        _query = "";
+        if (_engine!.OpenList(id)) await SaveAsync();
+    }
+
+    private async Task Cancel()
+    {
+        if (_engine!.CancelList()) await SaveAsync();
+    }
+
+    private async Task Show()
+    {
+        _engine!.ShowList();
+        await SaveAsync();
+    }
+
+    private async Task Give(int rank)
+    {
+        var answer = _engine!.Answer(rank, _query);
+        if (answer is null) return;
+        _query = "";
+        await SaveAsync();
+        await Sound.PlayAsync(rank > 0 ? "correct" : "wrong");
+    }
+
+    private async Task Close()
+    {
+        _engine!.CloseList();
+        _query = "";
+        await SaveAsync();
+    }
+}

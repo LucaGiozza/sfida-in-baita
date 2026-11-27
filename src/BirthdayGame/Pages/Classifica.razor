@@ -1,0 +1,106 @@
+@page "/classifica"
+@inject GameService Game
+@inject NavigationManager Nav
+@inject SoundService Sound
+@inject IJSRuntime JS
+
+<PageTitle>Classifica finale · Sfida in baita</PageTitle>
+
+@if (!Game.Loaded || Game.Game is null)
+{
+    <Loading />
+}
+else
+{
+    var ranking = Game.Game.Ranking();
+    var winners = ranking.Where(r => r.Position == 1).ToList();
+    <div class="shell finale-shell">
+        <div class="confetti" aria-hidden="true">
+            @for (var i = 0; i < 48; i++)
+            {
+                <i style="@ConfettiStyle(i, ranking)"></i>
+            }
+        </div>
+        <main class="shell-main podium-main">
+            <h1 class="podium-title">@(winners.Count > 1 ? "Pari merito!" : "Vince")</h1>
+            <p class="podium-winner">@string.Join(" e ", winners.Select(w => w.Team.Name))</p>
+            <p class="podium-note">@(winners[0].Score >= Game.Game.PathLength ? "In vetta!" : $"Più in alto di tutti: casella {winners[0].Score} su {Game.Game.PathLength}")</p>
+
+            <ol class="podium" style="--n:@ranking.Count">
+                @foreach (var row in PodiumOrder(ranking))
+                {
+                    <li class="podium-step podium-pos-@row.Position" style="--team:@row.Team.Color" @key="row.Team.Id">
+                        <TeamAvatar Team="row.Team" Size="@(row.Position == 1 ? "xl" : "lg")" />
+                        <span class="podium-name">@row.Team.Name</span>
+                        <span class="podium-score" title="Casella raggiunta">@row.Score</span>
+                        <span class="podium-block"><span>@row.Position</span></span>
+                    </li>
+                }
+            </ol>
+
+            @if (_qr.Length > 0)
+            {
+                <aside class="qr-card" aria-label="QR code dell’attestato di vittoria">
+                    <div class="qr-code">@((MarkupString)_qr)</div>
+                    <p><strong>Inquadra il codice</strong>Attestato di vittoria per @(winners.Count > 1 ? "i vincitori" : winners[0].Team.Name)</p>
+                </aside>
+            }
+        </main>
+        <footer class="hostbar">
+            <div class="host-left">
+                <button class="btn btn-ghost" @onclick='() => Nav.NavigateTo("gioco")'>Vai al percorso</button>
+            </div>
+            <div class="host-right">
+                <button class="btn btn-gold" @onclick='() => Sound.PlayAsync("fanfare")'>Fanfara!</button>
+            </div>
+        </footer>
+    </div>
+}
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        await Game.LoadAsync();
+        if (!Game.HasGame) Nav.NavigateTo("", replace: true);
+    }
+
+    private string _qr = "";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || !Game.HasGame) return;
+        await Sound.PlayAsync("fanfare");
+
+        var g = Game.Game!;
+        var top = g.Ranking().Where(r => r.Position == 1).ToList();
+        if (top.Count == 0) return;
+        var link = Attestato.Link(Nav.BaseUri, top.Select(t => t.Team.Name), top[0].Score, g.PathLength, DateTime.Today,
+            Math.Abs(g.Seed) % Attestato.Frasi.Length);
+        try
+        {
+            _qr = await JS.InvokeAsync<string>("bgQr.svg", link);
+            StateHasChanged();
+        }
+        catch (JSException)
+        {
+        }
+    }
+
+    /// <summary>Ordine sul podio: secondo, primo, terzo (poi gli altri).</summary>
+    private static IEnumerable<RankingRow> PodiumOrder(List<RankingRow> r) => r.Count switch
+    {
+        >= 3 => new[] { r[1], r[0], r[2] }.Concat(r.Skip(3)),
+        2 => new[] { r[1], r[0] },
+        _ => r
+    };
+
+    private static string ConfettiStyle(int i, List<RankingRow> r)
+    {
+        string[] extra = ["#8B3DFF", "#FFC94D", "#CDB4FF"];
+        var all = r.Select(x => x.Team.Color).Concat(extra).ToArray();
+        var left = i * 37 % 100;
+        var duration = 3 + i * 7 % 5 * 0.6;
+        var delay = -(i * 13 % 20) * 0.25;
+        return $"--c:{all[i % all.Length]};--x:{left}%;--d:{Fmt.Inv(duration)}s;--delay:{Fmt.Inv(delay)}s";
+    }
+}

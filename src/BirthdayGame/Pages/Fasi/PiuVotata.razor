@@ -1,0 +1,188 @@
+@page "/fase/piu-votata"
+@inherits PhasePage
+
+<PageTitle>Più votata · Sfida in baita</PageTitle>
+
+@if (!Ready)
+{
+    <Loading />
+}
+else if (Error is not null)
+{
+    <ContentError Message="@Error" />
+}
+else
+{
+    var s = _engine!.State;
+    var q = _engine.CurrentQuestion;
+    var teamId = _engine.CurrentTeamId;
+    <GameFrame Title="Più votata" Icon="📊" Phase="PhaseKey.PiuVotata" HighlightTeamId="@teamId"
+               Subtitle="@(q is null ? "Gioco concluso" : $"Classifica {s.Cursor + 1} di {_engine.TotalQuestions}")">
+        <ChildContent>
+            @if (q is null)
+            {
+                <section class="stage stage-done">
+                    <PhaseSummary Phase="PhaseKey.PiuVotata" />
+                </section>
+            }
+            else if (!s.IntroSeen)
+            {
+                <section class="stage stage-intro">
+                    <h2 class="intro-title">Più votata</h2>
+                    <p class="intro-tip">Abbiamo chiesto in giro: quali sono le risposte più dette? Per ogni domanda c’è una classifica di cinque risposte da scoprire.</p>
+                    <ul class="intro-rules">
+                        <li>Si risponde a turno: comincia sempre la squadra con meno punti.</li>
+                        <li>La risposta più detta vale 5 punti, la seconda 4, poi 3, 2 e 1.</li>
+                        <li>Chi indovina continua. Chi sbaglia passa la mano alla squadra successiva.</li>
+                        <li>Le classifiche da chiudere sono @_engine.TotalQuestions.</li>
+                    </ul>
+                </section>
+            }
+            else
+            {
+                <section class="stage stage-voted @FlashClass" @key="FlashKey">
+                    <div class="voted-head">
+                        <p class="q-text voted-question">@q.Question</p>
+                        @if (teamId is not null)
+                        {
+                            <TurnBanner Team="TeamOf(teamId)" Text="tocca a voi rispondere" />
+                        }
+                        else
+                        {
+                            <p class="where-result ok">Classifica chiusa</p>
+                        }
+                    </div>
+                    <ol class="voted-board">
+                        @for (var i = 0; i < q.Answers.Count; i++)
+                        {
+                            var rank = i + 1;
+                            var hit = _engine.HitAt(rank);
+                            var team = hit?.TeamId is null ? null : G.FindTeam(hit.TeamId);
+                            <li class="voted-row @(hit is not null ? "voted-open" : "") @(hit is not null && team is null ? "voted-nobody" : "")" style="--team:@(team?.Color ?? "transparent")" @key="rank">
+                                <span class="voted-rank">@rank</span>
+                                @if (hit is not null)
+                                {
+                                    <span class="voted-text">@q.Answers[i]</span>
+                                    @if (team is not null)
+                                    {
+                                        <TeamAvatar Team="team" Size="xs" />
+                                    }
+                                    <span class="voted-points">@(team is null ? "—" : $"+{_engine.PointsFor(rank)}")</span>
+                                }
+                                else if (s.AnswersShown && teamId is not null)
+                                {
+                                    <span class="voted-text voted-secret">@q.Answers[i]</span>
+                                    <button class="btn btn-ok btn-sm voted-give" @onclick="() => Hit(rank)" aria-label="@($"Assegna {_engine.PointsFor(rank)} punti per {q.Answers[i]}")">+@_engine.PointsFor(rank)</button>
+                                }
+                                else
+                                {
+                                    <span class="voted-text voted-hidden" aria-label="Risposta coperta">● ● ● ● ●</span>
+                                    <span class="voted-points voted-worth">@_engine.PointsFor(rank)</span>
+                                }
+                            </li>
+                        }
+                    </ol>
+                </section>
+            }
+        </ChildContent>
+        <HostBar>
+            @if (q is null)
+            {
+                <div class="host-left"></div>
+                <div class="host-right"><button class="btn btn-primary btn-lg" @onclick="GoHub">Vai al percorso</button></div>
+            }
+            else if (!s.IntroSeen)
+            {
+                <div class="host-left"></div>
+                <div class="host-right"><button class="btn btn-gold btn-xl" @onclick="Begin">Vai alle domande</button></div>
+            }
+            else if (s.Closed)
+            {
+                <div class="host-left">
+                    @if (_engine.CanReopen)
+                    {
+                        <button class="btn btn-ghost" @onclick="Reopen">Riapri classifica</button>
+                    }
+                </div>
+                <div class="host-right"><button class="btn btn-primary btn-lg" @onclick="Next">@(s.Cursor + 1 >= _engine.TotalQuestions ? "Concludi il gioco" : "Prossima classifica")</button></div>
+            }
+            else
+            {
+                <div class="host-left">
+                    <button class="btn btn-ghost" @onclick="() => _confirmConclude = true">Concludi classifica</button>
+                </div>
+                <div class="host-right">
+                    <button class="btn btn-ghost btn-lg" @onclick="Toggle">@(s.AnswersShown ? "Nascondi risposte" : "Mostra risposte")</button>
+                    <button class="btn btn-ko btn-lg" @onclick="Miss">Sbagliata: passa</button>
+                </div>
+            }
+        </HostBar>
+    </GameFrame>
+
+    <ConfirmDialog Visible="_confirmConclude" Title="Concludere la classifica?"
+                   Message="Le risposte non ancora trovate vengono scoperte senza dare punti a nessuno."
+                   ConfirmText="Concludi classifica" OnConfirm="Conclude" OnCancel="() => _confirmConclude = false" />
+}
+
+@code {
+    private PiuVotataEngine? _engine;
+    private bool _confirmConclude;
+
+    protected override PhaseKey Phase => PhaseKey.PiuVotata;
+
+    protected override async Task<string?> InitAsync()
+    {
+        var content = await Content.PiuVotataAsync();
+        if (content.Value is null) return content.Error;
+        if (content.Value.Questions.Count == 0) return "Il file piu-votata.json non contiene domande.";
+        _engine = new PiuVotataEngine(G, content.Value, Game.Seen);
+        _engine.EnsureStarted();
+        return null;
+    }
+
+    private async Task Begin()
+    {
+        _engine!.State.IntroSeen = true;
+        await SaveAsync();
+    }
+
+    private async Task Toggle()
+    {
+        _engine!.ToggleAnswers();
+        await SaveAsync();
+    }
+
+    private async Task Hit(int rank)
+    {
+        if (_engine!.Hit(rank) is null) return;
+        await SaveAsync();
+        Flash(true);
+        await Sound.PlayAsync(_engine.State.Closed ? "fanfare" : "correct");
+    }
+
+    private async Task Miss()
+    {
+        if (!_engine!.Miss()) return;
+        await SaveAsync();
+        Flash(false);
+        await Sound.PlayAsync("wrong");
+    }
+
+    private async Task Conclude()
+    {
+        _confirmConclude = false;
+        if (_engine!.Conclude()) await SaveAsync();
+        await Sound.PlayAsync("reveal");
+    }
+
+    private async Task Reopen()
+    {
+        if (_engine!.Reopen()) await SaveAsync();
+    }
+
+    private async Task Next()
+    {
+        _engine!.Next();
+        await SaveAsync();
+    }
+}

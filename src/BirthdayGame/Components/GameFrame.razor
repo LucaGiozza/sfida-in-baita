@@ -1,0 +1,74 @@
+@implements IDisposable
+@inject GameService Game
+
+<div class="shell @Class">
+    <header class="topbar">
+        @if (Phase is not null)
+        {
+            <a class="icon-btn back-btn" href="gioco" aria-label="Torna al percorso">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+                <span class="back-btn-label">Percorso</span>
+            </a>
+        }
+        <div class="topbar-title">
+            @if (!string.IsNullOrEmpty(Icon))
+            {
+                <span class="topbar-icon" aria-hidden="true">@Icon</span>
+            }
+            <div class="topbar-text">
+                <h1>@Title</h1>
+                @if (!string.IsNullOrEmpty(Subtitle))
+                {
+                    <span class="topbar-sub">@Subtitle</span>
+                }
+            </div>
+        </div>
+        @if (ShowScores)
+        {
+            <ScoreBar HighlightTeamId="@HighlightTeamId" Phase="@Phase" />
+        }
+        <button class="icon-btn conductor-btn" @onclick="() => _panelOpen = true" aria-label="Pannello conduttore">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            <span class="conductor-btn-label">Conduttore</span>
+        </button>
+    </header>
+
+    <main class="shell-main">
+        @ChildContent
+    </main>
+
+    @if (HostBar is not null)
+    {
+        <footer class="hostbar">
+            @HostBar
+        </footer>
+    }
+
+    @if (Game.LastSaveError is not null)
+    {
+        <div class="toast toast-error" role="alert">Salvataggio non riuscito: @Game.LastSaveError. Esporta un backup dal pannello conduttore.</div>
+    }
+
+    <ConductorPanel Open="_panelOpen" OpenChanged="v => _panelOpen = v" Phase="Phase" OnPhaseClosed="OnPhaseClosed" />
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public bool ShowScores { get; set; } = true;
+    [Parameter] public string? HighlightTeamId { get; set; }
+    [Parameter] public PhaseKey? Phase { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? HostBar { get; set; }
+    [Parameter] public EventCallback OnPhaseClosed { get; set; }
+
+    private bool _panelOpen;
+
+    protected override void OnInitialized() => Game.Changed += OnChanged;
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Game.Changed -= OnChanged;
+}

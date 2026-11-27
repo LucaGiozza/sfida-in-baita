@@ -1,0 +1,358 @@
+@page "/gioco"
+@inject GameService Game
+@inject ContentService Content
+@inject SoundService Sound
+@inject NavigationManager Nav
+
+<PageTitle>Il percorso · Sfida in baita</PageTitle>
+
+@if (!_ready || Game.Game is null)
+{
+    <Loading />
+}
+else if (_error is not null)
+{
+    <ContentError Message="@_error" />
+}
+else
+{
+    var g = Game.Game;
+    var next = g.NextPhase();
+    var special = _moving ? null : _path!.CurrentSpecial;
+    var pending = _moving || special is not null ? (PhaseKey?)null : _path!.PendingPhases.Cast<PhaseKey?>().FirstOrDefault();
+    var summit = !_moving && special is null && pending is null && g.SummitReached;
+    var hasQuestion = special is not null && PathEngine.HasQuestion(special);
+    <GameFrame Title="Il percorso" Icon="🏔️" ShowScores="false" Subtitle="@SubtitleFor(g)">
+        <ChildContent>
+            @if (special is { Opened: true } && hasQuestion)
+            {
+                var asked = g.TeamById(special.TeamId);
+                <section class="stage stage-question stage-festeggiati">
+                    <TurnBanner Team="asked" Text="@($"casella {special.Square} · domanda sui festeggiati")" />
+                    <p class="q-text">@special.QuestionText</p>
+                    @if (!string.IsNullOrWhiteSpace(special.AnswerText))
+                    {
+                        <AnswerBox Shown="special.AnswerShown" Answer="@special.AnswerText" />
+                    }
+                    <p class="intro-tip">I festeggiati non rispondono: dicono solo se è giusta.</p>
+                </section>
+            }
+            else
+            {
+            <div class="hub">
+                <section class="trail-wrap">
+                    <TrailBoard Content="_path!.Content" Positions="_shown" HighlightTeamId="@special?.TeamId" />
+
+                    @if (special is not null)
+                    {
+                        var team = g.TeamById(special.TeamId);
+                        <div class="trail-card" style="--team:@team.Color" role="dialog" aria-label="Casella speciale">
+                            <div class="tc-head">
+                                <span class="tc-icon" aria-hidden="true">@TrailBoard.Icon(special.Type)</span>
+                                <div>
+                                    @if (hasQuestion)
+                                    {
+                                        <h2>@team.Name, siete alla casella @special.Square</h2>
+                                        <p>Pronti per la domanda sui festeggiati? Giusta: avanti di @_path.Content.FesteggiatiSteps. Sbagliata: indietro di @_path.Content.FesteggiatiWrongSteps.</p>
+                                    }
+                                    else
+                                    {
+                                        <h2>@SpecialTitle(special.Type)</h2>
+                                        <p><strong>@team.Name</strong> @SpecialText(special.Type)</p>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else if (summit)
+                    {
+                        var top = g.Ranking().Where(r => r.Position == 1).ToList();
+                        <div class="trail-card" style="--team:@top[0].Team.Color" role="dialog" aria-label="Vetta raggiunta">
+                            <div class="tc-head">
+                                <span class="tc-icon" aria-hidden="true">🚩</span>
+                                <div>
+                                    <h2>@string.Join(" e ", top.Select(t => t.Team.Name)): in vetta!</h2>
+                                    <p>Il percorso è finito: si può proclamare il vincitore.</p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else if (pending is { } phase)
+                    {
+                        var info = Phases.Get(phase);
+                        <div class="trail-card" role="dialog" aria-label="Premiazione">
+                            <div class="tc-head">
+                                <span class="tc-icon" aria-hidden="true">@info.Icon</span>
+                                <div>
+                                    <h2>@info.Title: chi avanza</h2>
+                                    <p>Conta il piazzamento, non il distacco. Chi ha fatto zero punti resta fermo.@(g.DoubleSteps ? " Doppi punti attivi: caselle raddoppiate." : "")</p>
+                                </div>
+                            </div>
+                            <ol class="tc-places">
+                                @foreach (var row in _path.Placements(phase))
+                                {
+                                    <li style="--team:@row.Team.Color" @key="row.Team.Id">
+                                        <span class="tc-place">@row.Place°</span>
+                                        <TeamAvatar Team="row.Team" Size="sm" />
+                                        <span class="tc-name">@row.Team.Name</span>
+                                        <span class="tc-points">@row.Points @(row.Points == 1 ? "punto" : "punti")</span>
+                                        <span class="tc-steps">@(row.Steps > 0 ? $"+{row.Steps}" : "0")</span>
+                                    </li>
+                                }
+                            </ol>
+                        </div>
+                    }
+                </section>
+
+                <aside class="hub-side">
+                    <ol class="standings" aria-label="Classifica">
+                        @foreach (var row in g.Ranking())
+                        {
+                            <li style="--team:@row.Team.Color" @key="row.Team.Id">
+                                <span class="st-pos">@row.Position°</span>
+                                <TeamAvatar Team="row.Team" Size="xs" />
+                                <span class="st-name">@row.Team.Name</span>
+                                <span class="st-score">@row.Score</span>
+                            </li>
+                        }
+                    </ol>
+                    <ol class="phase-list" aria-label="Giochi">
+                        @foreach (var key in g.Phases)
+                        {
+                            var info = Phases.Get(key);
+                            var status = g.StatusOf(key);
+                            <li @key="key">
+                                @if (_path.CanReplay(key))
+                                {
+                                    <button class="phase-item phase-replay" @onclick="() => _replay = key">
+                                        <span class="phase-icon" aria-hidden="true">@info.Icon</span>
+                                        <span class="phase-text"><strong>@info.Title</strong></span>
+                                        <span class="phase-status">Rigioca</span>
+                                    </button>
+                                }
+                                else
+                                {
+                                    <a class="phase-item phase-@status.ToString().ToLowerInvariant() @(key == next ? "phase-next" : "")" href="@info.Route">
+                                        <span class="phase-icon" aria-hidden="true">@info.Icon</span>
+                                        <span class="phase-text"><strong>@info.Title</strong></span>
+                                        <span class="phase-status">@StatusLabel(key, status)</span>
+                                    </a>
+                                }
+                            </li>
+                        }
+                    </ol>
+                    <p class="trail-legend">🎂 domanda sui festeggiati: giusta +@_path.Content.FesteggiatiSteps, sbagliata −@_path.Content.FesteggiatiWrongSteps</p>
+                </aside>
+            </div>
+            }
+        </ChildContent>
+        <HostBar>
+            @if (_moving)
+            {
+                <div class="host-left"></div>
+                <div class="host-right"><span class="host-hint">Le pedine avanzano…</span></div>
+            }
+            else if (special is { Opened: false } && hasQuestion)
+            {
+                <div class="host-left"></div>
+                <div class="host-right"><button class="btn btn-gold btn-lg" @onclick="OpenQuestion">Vai alla domanda</button></div>
+            }
+            else if (special is not null && hasQuestion)
+            {
+                var wrong = special.Type == SpecialType.Festeggiati ? _path!.Content.FesteggiatiWrongSteps : 0;
+                var right = special.Type == SpecialType.Festeggiati ? _path!.Content.FesteggiatiSteps : _path!.Content.RifugioSteps;
+                <div class="host-left">
+                    @if (!special.AnswerShown && !string.IsNullOrWhiteSpace(special.AnswerText))
+                    {
+                        <button class="btn btn-gold" @onclick="ShowBonusAnswer">Mostra risposta</button>
+                    }
+                </div>
+                <div class="host-right">
+                    <button class="btn btn-ko btn-lg" @onclick="() => ResolveSpecial(false)">@(wrong > 0 ? $"Sbagliata: −{wrong}" : "Sbagliata")</button>
+                    <button class="btn btn-ok btn-lg" @onclick="() => ResolveSpecial(true)">Giusta: +@right</button>
+                </div>
+            }
+            else if (special is not null)
+            {
+                <div class="host-left"></div>
+                <div class="host-right">
+                    <button class="btn btn-gold btn-lg" @onclick="() => ResolveSpecial(true)">@SpecialAction(special.Type)</button>
+                </div>
+            }
+            else if (summit)
+            {
+                <div class="host-left"></div>
+                <div class="host-right"><button class="btn btn-gold btn-lg" @onclick='() => Nav.NavigateTo("classifica")'>Proclama i vincitori</button></div>
+            }
+            else if (pending is not null)
+            {
+                <div class="host-left"></div>
+                <div class="host-right"><button class="btn btn-gold btn-lg" @onclick="() => Award(pending.Value)">Fai avanzare le pedine</button></div>
+            }
+            else
+            {
+                <div class="host-left">
+                    <button class="btn btn-ghost" @onclick='() => Nav.NavigateTo("setup")'>Squadre</button>
+                    <button class="btn btn-ghost" @onclick='() => Nav.NavigateTo("domande")'>Domande</button>
+                </div>
+                <div class="host-right">
+                    @if (_path!.CanStartNewLap)
+                    {
+                        <button class="btn btn-ghost btn-lg" @onclick="() => _confirmLap = true">Nuovo giro di giochi</button>
+                    }
+                    @if (next is { } n)
+                    {
+                        var info = Phases.Get(n);
+                        <button class="btn btn-primary btn-lg" @onclick="() => Nav.NavigateTo(info.Route)">
+                            @(g.StatusOf(n) == PhaseStatus.InCorso ? "Continua" : "Gioca"): @info.Title
+                        </button>
+                    }
+                    else
+                    {
+                        <button class="btn btn-gold btn-lg" @onclick='() => Nav.NavigateTo("classifica")'>Proclama i vincitori</button>
+                    }
+                </div>
+            }
+        </HostBar>
+    </GameFrame>
+
+    <ConfirmDialog Visible="_replay is not null" Title="@($"Rigiocare {(_replay is { } rp ? Phases.Get(rp).Title : "")}?")"
+                   Message="Si rigioca subito con domande nuove. I punti di questo gioco ripartono da zero, le pedine restano dove sono."
+                   ConfirmText="Rigioca" OnConfirm="Replay" OnCancel="() => _replay = null" />
+
+    <ConfirmDialog Visible="_confirmLap" Title="Iniziare un nuovo giro?"
+                   Message="Tutti i giochi tornano giocabili con domande nuove. Le pedine restano dove sono."
+                   ConfirmText="Nuovo giro" OnConfirm="NewLap" OnCancel="() => _confirmLap = false" />
+}
+
+@code {
+    private PathEngine? _path;
+    private readonly Dictionary<string, int> _shown = [];
+    private bool _ready;
+    private bool _moving;
+    private bool _confirmLap;
+    private PhaseKey? _replay;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Game.LoadAsync();
+        if (!Game.HasGame) { Nav.NavigateTo("", replace: true); return; }
+        if (!Game.Game!.Started) { Nav.NavigateTo("setup", replace: true); return; }
+
+        var content = await Content.PathAsync();
+        if (content.Value is null) { _error = content.Error; _ready = true; return; }
+        _path = new PathEngine(Game.Game, content.Value, Game.Seen, Game.Festeggiati);
+        _path.EnsureStarted();
+        await Game.SaveAsync();
+        foreach (var t in Game.Game.Teams) _shown[t.Id] = Game.Game.PositionOf(t.Id);
+        _ready = true;
+    }
+
+    private async Task Award(PhaseKey phase)
+    {
+        if (_moving) return;
+        _path!.AwardPhase(phase);
+        await Game.SaveAsync();
+        await AnimateAsync();
+    }
+
+    private async Task Replay()
+    {
+        var phase = _replay;
+        _replay = null;
+        if (phase is not { } p || !_path!.Replay(p)) return;
+        await Game.SaveAsync();
+        Nav.NavigateTo(Phases.Get(p).Route);
+    }
+
+    private async Task NewLap()
+    {
+        _confirmLap = false;
+        if (_path!.StartNewLap()) await Game.SaveAsync();
+    }
+
+    private async Task OpenQuestion()
+    {
+        _path!.OpenSpecial();
+        await Game.SaveAsync();
+        await Sound.PlayAsync("reveal");
+    }
+
+    private async Task ShowBonusAnswer()
+    {
+        _path!.ShowSpecialAnswer();
+        await Game.SaveAsync();
+        await Sound.PlayAsync("reveal");
+    }
+
+    private async Task ResolveSpecial(bool correct)
+    {
+        if (_moving) return;
+        var steps = _path!.ResolveSpecial(correct);
+        await Game.SaveAsync();
+        await Sound.PlayAsync(steps > 0 ? "correct" : steps < 0 ? "wrong" : "reveal");
+        await AnimateAsync();
+    }
+
+    /// <summary>Sposta le pedine una casella alla volta fino alla posizione salvata.</summary>
+    private async Task AnimateAsync()
+    {
+        var g = Game.Game!;
+        _moving = true;
+        var guard = 0;
+        while (g.Teams.Any(t => _shown.GetValueOrDefault(t.Id) != g.PositionOf(t.Id)) && guard++ < 200)
+        {
+            foreach (var t in g.Teams)
+            {
+                var target = g.PositionOf(t.Id);
+                var now = _shown.GetValueOrDefault(t.Id);
+                if (now != target) _shown[t.Id] = now + Math.Sign(target - now);
+            }
+            StateHasChanged();
+            await Sound.PlayAsync("tick");
+            await Task.Delay(260);
+        }
+        foreach (var t in g.Teams) _shown[t.Id] = g.PositionOf(t.Id);
+        _moving = false;
+        StateHasChanged();
+    }
+
+    private string StatusLabel(PhaseKey key, PhaseStatus s) => s switch
+    {
+        PhaseStatus.Completata when PathEngine.AwardsByPlacement(key) && !_path!.IsAwarded(key) => "Da premiare",
+        PhaseStatus.Completata => "Fatto",
+        PhaseStatus.InCorso => "In corso",
+        _ => "Da giocare"
+    };
+
+    private static string SpecialTitle(SpecialType t) => t switch
+    {
+        SpecialType.Funivia => "Funivia!",
+        SpecialType.Valanga => "Valanga!",
+        SpecialType.Festeggiati => "Domanda sui festeggiati",
+        _ => "Rifugio"
+    };
+
+    private string SpecialText(SpecialType t) => t switch
+    {
+        SpecialType.Funivia => $"prende la funivia e sale di {_path!.Content.FuniviaSteps} caselle.",
+        SpecialType.Valanga => $"viene travolta e scivola indietro di {(_path!.Content.ValangaSteps == 1 ? "una casella" : $"{_path.Content.ValangaSteps} caselle")}.",
+        SpecialType.Festeggiati => $"risponde, i festeggiati dicono se è giusta: vale {_path!.Content.FesteggiatiSteps} caselle.",
+        _ => $"si ferma al rifugio: con la risposta giusta sale di {(_path!.Content.RifugioSteps == 1 ? "una casella" : $"{_path.Content.RifugioSteps} caselle")}."
+    };
+
+    private string SpecialAction(SpecialType t) => t switch
+    {
+        SpecialType.Funivia => $"Sali di {_path!.Content.FuniviaSteps}",
+        SpecialType.Valanga => $"Scendi di {_path!.Content.ValangaSteps}",
+        _ => "Continua"
+    };
+
+    private static string SubtitleFor(GameState g)
+    {
+        var done = g.Phases.Count(p => g.StatusOf(p) == PhaseStatus.Completata);
+        var lap = g.Lap > 1 ? $"Giro {g.Lap} · " : "";
+        return lap + (done == g.Phases.Count ? "Tutti i giochi sono conclusi" : $"{done} di {g.Phases.Count} giochi conclusi");
+    }
+}
