@@ -1,9 +1,9 @@
-# Compila, verifica e pubblica l'app su GitHub Pages a ogni push sul ramo main.
+# Compila, verifica e pubblica l'app su GitHub Pages a ogni push sul ramo principale (main o master).
 name: Pubblica su GitHub Pages
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, master ]
   workflow_dispatch:
 
 permissions:
