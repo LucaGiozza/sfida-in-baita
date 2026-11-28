@@ -48,10 +48,11 @@ else
         </main>
         <footer class="hostbar">
             <div class="host-left">
-                <button class="btn btn-ghost" @onclick='() => Nav.NavigateTo("gioco")'>Vai al percorso</button>
+                <button class="btn btn-ghost" @onclick="Leave">Vai al percorso</button>
             </div>
             <div class="host-right">
-                <button class="btn btn-gold" @onclick='() => Sound.PlayAsync("fanfare")'>Fanfara!</button>
+                <button class="btn btn-ghost" @onclick="() => Sound.StopAsync()">Ferma la musica</button>
+                <button class="btn btn-gold" @onclick='() => Sound.PlayAsync("victory")'>Inno della vittoria</button>
             </div>
         </footer>
     </div>
@@ -66,10 +67,16 @@ else
 
     private string _qr = "";
 
+    private async Task Leave()
+    {
+        await Sound.StopAsync();
+        Nav.NavigateTo("gioco");
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender || !Game.HasGame) return;
-        await Sound.PlayAsync("fanfare");
+        await Sound.PlayAsync("victory");
 
         var g = Game.Game!;
         var top = g.Ranking().Where(r => r.Position == 1).ToList();

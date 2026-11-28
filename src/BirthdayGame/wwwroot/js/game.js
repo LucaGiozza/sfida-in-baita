@@ -93,8 +93,122 @@
         fanfare: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * 0.14, 0.4, 'triangle', 0.2); }); },
         halve: function () { tone(400, 0, 0.12, 'square', 0.1); tone(200, 0.1, 0.35, 'square', 0.1); }
     };
+    // ---------- Jingle della vittoria ----------
+    // Un inno originale di circa 22 secondi, suonato dal sintetizzatore del browser (nessun file).
+    // Se nel progetto c'è il file wwwroot/audio/vittoria.mp3, viene suonato quello al suo posto.
+    let victoryNodes = [];
+    let victoryMaster = null;
+    let victoryFile = null;
+
+    function stopVictory() {
+        try { if (victoryFile) { victoryFile.pause(); victoryFile.currentTime = 0; } } catch (e) { }
+        victoryFile = null;
+        const a = ctx;
+        if (victoryMaster && a) {
+            try {
+                victoryMaster.gain.cancelScheduledValues(a.currentTime);
+                victoryMaster.gain.setTargetAtTime(0.0001, a.currentTime, 0.05);
+            } catch (e) { }
+        }
+        const nodes = victoryNodes;
+        victoryNodes = [];
+        victoryMaster = null;
+        setTimeout(function () { nodes.forEach(function (n) { try { n.stop(); } catch (e) { } }); }, 300);
+    }
+
+    function synthVictory() {
+        const a = audio();
+        if (!a) return;
+        const master = a.createGain();
+        master.gain.value = 0.9;
+        master.connect(a.destination);
+        victoryMaster = master;
+        const t0 = a.currentTime + 0.08;
+        const beat = 0.7;                       // secondi per battito: lento e solenne
+
+        // una nota: attacco morbido, tenuta, rilascio
+        function note(freq, startBeat, beats, type, gain, attack) {
+            const s = t0 + startBeat * beat, d = beats * beat;
+            const osc = a.createOscillator(), g = a.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, s);
+            g.gain.setValueAtTime(0.0001, s);
+            g.gain.exponentialRampToValueAtTime(gain, s + (attack || 0.03));
+            g.gain.setValueAtTime(gain, s + Math.max(attack || 0.03, d - 0.12));
+            g.gain.exponentialRampToValueAtTime(0.0001, s + d + 0.1);
+            osc.connect(g).connect(master);
+            osc.start(s);
+            osc.stop(s + d + 0.15);
+            victoryNodes.push(osc);
+        }
+        const N = { C3: 130.81, F3: 174.61, G3: 196.00, A3: 220.00, C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+                    C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, C6: 1046.50 };
+
+        // melodia: otto battute da quattro, [nota, durata in battiti]
+        const melody = [
+            ['G4', 1.5], ['C5', 0.5], ['E5', 2],
+            ['D5', 1.5], ['C5', 0.5], ['A4', 2],
+            ['F4', 1], ['A4', 1], ['C5', 1], ['F5', 1],
+            ['E5', 3], [null, 1],
+            ['G4', 1.5], ['C5', 0.5], ['E5', 1], ['G5', 1],
+            ['A5', 2], ['G5', 1], ['E5', 1],
+            ['F5', 1], ['E5', 1], ['D5', 2],
+            ['C5', 4]
+        ];
+        let at = 0;
+        melody.forEach(function (m) {
+            if (m[0]) {
+                note(N[m[0]], at, m[1], 'sawtooth', 0.085, 0.04);       // ottoni
+                note(N[m[0]] * 2, at, m[1], 'triangle', 0.035, 0.04);    // brillantezza all'ottava
+            }
+            at += m[1];
+        });
+
+        // accordi e basso, una battuta ciascuno: Do, La minore, Fa, Do, Do, Fa, Sol, Do
+        const chords = [
+            ['C4', 'E4', 'G4', 'C3'], ['A3', 'C4', 'E4', 'A3'], ['F3', 'A3', 'C4', 'F3'], ['C4', 'E4', 'G4', 'C3'],
+            ['C4', 'E4', 'G4', 'C3'], ['F3', 'A3', 'C4', 'F3'], ['G3', 'B4', 'D4', 'G3'], ['C4', 'E4', 'G4', 'C3']
+        ];
+        chords.forEach(function (c, bar) {
+            const last = bar === chords.length - 1;
+            c.slice(0, 3).forEach(function (n) { note(N[n], bar * 4, last ? 6 : 4, 'triangle', 0.05, 0.25); });
+            note(N[c[3]] / 2, bar * 4, last ? 6 : 4, 'sine', 0.16, 0.05);
+            // colpi di grancassa sul primo e sul terzo tempo
+            [0, 2].forEach(function (b) { note(55, bar * 4 + b, 0.35, 'sine', 0.22, 0.005); });
+        });
+        // finale: accordo pieno in crescendo e campanella
+        ['C5', 'E5', 'G5', 'C6'].forEach(function (n, i) { note(N[n], 28 + i * 0.25, 5.5 - i * 0.25, 'triangle', 0.06, 0.05); });
+        master.gain.setValueAtTime(0.9, t0 + 28 * beat);
+        master.gain.linearRampToValueAtTime(1.15, t0 + 30 * beat);
+        master.gain.setValueAtTime(1.15, t0 + 32 * beat);
+        master.gain.exponentialRampToValueAtTime(0.0001, t0 + 34.5 * beat);
+    }
+
+    function playVictory() {
+        stopVictory();
+        // prima prova il file scelto dal conduttore; se non c'è, suona il jingle incluso
+        try {
+            const file = new Audio(new URL('audio/vittoria.mp3', document.baseURI).href);
+            let done = false;
+            const fallback = function () { if (done) return; done = true; victoryFile = null; synthVictory(); };
+            file.addEventListener('error', fallback);
+            file.addEventListener('canplaythrough', function () {
+                if (done) return; done = true; victoryFile = file;
+                file.play().catch(function () { victoryFile = null; synthVictory(); });
+            });
+            setTimeout(fallback, 1500);     // nessuna risposta in tempo: non si resta in silenzio
+            file.load();
+        } catch (e) { synthVictory(); }
+    }
+
     window.bgSound = {
-        play: function (name) { try { if (sounds[name]) sounds[name](); } catch (e) { } },
+        play: function (name) {
+            try {
+                if (name === 'victory') playVictory();
+                else if (sounds[name]) sounds[name]();
+            } catch (e) { }
+        },
+        stop: function () { try { stopVictory(); } catch (e) { } },
         unlock: function () { try { audio(); } catch (e) { } }
     };
 
