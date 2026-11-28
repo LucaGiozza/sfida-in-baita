@@ -186,3 +186,30 @@ public class PiuVotataState
     public bool Closed { get; set; }
     public List<PiuVotataHit> Hits { get; set; } = [];
 }
+
+public class IdentikitResult
+{
+    public string CharacterId { get; set; } = "";
+
+    /// <summary>Chi ha indovinato; null se non l’ha indovinato nessuno.</summary>
+    public string? TeamId { get; set; }
+
+    /// <summary>Con quanti indizi scoperti è stato indovinato.</summary>
+    public int Clues { get; set; }
+    public int Points { get; set; }
+}
+
+public class IdentikitState
+{
+    /// <summary>I personaggi estratti per questa giocata.</summary>
+    public List<string> CharacterIds { get; set; } = [];
+    public int Cursor { get; set; }
+    public bool IntroSeen { get; set; }
+
+    /// <summary>Quanti indizi del personaggio in corso sono scoperti (si parte da 1).</summary>
+    public int CluesShown { get; set; } = 1;
+
+    /// <summary>Il personaggio in corso è stato svelato (indovinato oppure no).</summary>
+    public bool Resolved { get; set; }
+    public List<IdentikitResult> Results { get; set; } = [];
+}

@@ -3203,7 +3203,7 @@ code {
 .pawn {
     position: absolute;
     z-index: 3;
-    transform: translate(calc(-50% + var(--shift, 0px)), -118%);
+    transform: translate(calc(-50% + var(--shift, 0px)), calc(-118% - var(--lift, 0px)));
     transition: left 0.24s ease-in-out, top 0.24s ease-in-out, transform 0.24s ease-in-out;
     filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.55));
     pointer-events: none;
@@ -3227,7 +3227,7 @@ code {
 }
 
 @keyframes pawn-hop {
-    50% { transform: translate(calc(-50% + var(--shift, 0px)), -138%); }
+    50% { transform: translate(calc(-50% + var(--shift, 0px)), calc(-138% - var(--lift, 0px))); }
 }
 
 .trail-card {
@@ -4658,4 +4658,166 @@ aside.where-detail p {
     border-style: solid;
     border-color: var(--violet-hi);
     box-shadow: 0 0 0 2px rgba(164, 105, 255, 0.35), 0 0 22px -6px var(--violet-hi);
+}
+
+/* ---------- Identikit ---------- */
+
+.stage-identikit {
+    justify-content: center;
+    gap: clamp(10px, 2vh, 20px);
+}
+
+.idk-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    min-height: 76px;
+}
+
+.idk-question {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(30px, 4.4vw, 58px);
+    color: var(--gold);
+}
+
+.idk-prize {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 6px 20px;
+    border-radius: 99px;
+    border: 2px solid var(--gold);
+    background: rgba(255, 201, 77, 0.1);
+    color: var(--lilac);
+    font-size: clamp(14px, 1.5vw, 18px);
+}
+
+.idk-prize strong {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(34px, 4.4vw, 56px);
+    line-height: 1;
+    color: var(--gold);
+    animation: reveal 0.35s cubic-bezier(.2, .9, .3, 1.4);
+}
+
+.idk-name {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    flex-wrap: wrap;
+    color: var(--lilac);
+    font-size: clamp(16px, 1.8vw, 22px);
+}
+
+.idk-name strong {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(30px, 4.4vw, 58px);
+    line-height: 1.05;
+    color: var(--gold);
+    text-shadow: 0 0 34px rgba(255, 201, 77, 0.45);
+    animation: reveal 0.5s cubic-bezier(.2, .9, .3, 1.3);
+}
+
+.idk-clues {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.idk-clue {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    min-height: clamp(50px, 8.4vh, 78px);
+    padding: 8px 18px 8px 8px;
+    border-radius: var(--r-md);
+    background: var(--stage-2);
+    border: 2px solid var(--line);
+}
+
+.idk-num {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(20, 8, 38, 0.6);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--gold);
+}
+
+.idk-text {
+    font-size: clamp(17px, 1.9vw, 25px);
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.idk-worth {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--muted);
+    min-width: 1.5ch;
+    text-align: right;
+}
+
+.idk-closed {
+    opacity: 0.45;
+    border-style: dashed;
+}
+
+.idk-closed .idk-text {
+    color: var(--muted);
+    font-weight: 400;
+    font-style: italic;
+}
+
+.idk-open {
+    animation: reveal 0.4s cubic-bezier(.2, .9, .3, 1.2);
+}
+
+.idk-last {
+    border-color: var(--gold);
+    background: linear-gradient(100deg, rgba(255, 201, 77, 0.16), rgba(255, 201, 77, 0.04));
+}
+
+.idk-last .idk-worth { color: var(--gold); }
+
+.idk-teams {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.idk-team {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 260px;
+    border-color: var(--team);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-height: 700px) {
+    .idk-head { min-height: 52px; }
+    .idk-clue { min-height: 42px; padding-top: 4px; padding-bottom: 4px; }
+    .idk-num { width: 32px; height: 32px; font-size: 15px; }
+    .idk-clues { gap: 5px; }
+    .idk-text { font-size: clamp(15px, 1.7vw, 19px); }
+    .idk-team { max-width: 190px; }
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+    .idk-team { max-width: 100%; }
 }

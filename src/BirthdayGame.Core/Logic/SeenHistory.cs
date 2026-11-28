@@ -14,6 +14,7 @@ public static class SeenHistory
     public const string Top100 = "t:";
     public const string DoveAccade = "a:";
     public const string PiuVotata = "v:";
+    public const string Identikit = "i:";
     public const string Bonus = "b:";
 
     public static string WordKey(string word) => Intesa + word.Trim().ToLowerInvariant();
@@ -31,6 +32,9 @@ public static class SeenHistory
         foreach (var id in g.DoveAccade.QuestionOrder.Take(asked)) yield return DoveAccade + id;
         var voted = g.PiuVotata.Cursor + (g.PiuVotata.Closed || g.PiuVotata.Hits.Any(h => h.QuestionId == g.PiuVotata.QuestionIds.ElementAtOrDefault(g.PiuVotata.Cursor)) ? 1 : 0);
         foreach (var id in g.PiuVotata.QuestionIds.Take(voted)) yield return PiuVotata + id;
+        // un personaggio conta come già uscito appena compare il suo primo indizio
+        var shown = g.Identikit.IntroSeen ? g.Identikit.Cursor + 1 : g.Identikit.Cursor;
+        foreach (var id in g.Identikit.CharacterIds.Take(shown)) yield return Identikit + id;
         foreach (var s in g.Specials.Where(s => s.Resolved && s.QuestionId is not null)) yield return Bonus + s.QuestionId;
     }
 

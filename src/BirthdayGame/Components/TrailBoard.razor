@@ -46,12 +46,29 @@
         {
             // Più pedine sulla stessa casella si aprono a ventaglio. Vicino ai bordi del tabellone
             // il ventaglio si apre verso l'interno, così nessuna pedina esce e viene tagliata.
-            var shift = p.X < 12 ? i * 30
-                : p.X > 88 ? -(count - 1 - i) * 30
-                : (i - (count - 1) / 2.0) * 30;
+            double shift, lift = 0;
+            var leftEdge = p.X < 12;
+            var rightEdge = p.X > 88;
+            if ((leftEdge || rightEdge) && p.Y > 30)
+            {
+                // Sul bordo (la baita, le caselle di svolta) le pedine si impilano a piramide sopra la casella:
+                // due sotto e le altre sopra, così non sembrano stare sulla casella accanto.
+                var dx = count == 3 && i == 2 ? 10 : (i % 2) * 20;
+                shift = leftEdge ? dx : -dx;
+                lift = (i / 2) * 34;
+            }
+            else if (leftEdge || rightEdge)
+            {
+                // sulla fila più alta non c'è spazio sopra: ventaglio stretto verso l'interno
+                shift = leftEdge ? i * 24 : -(count - 1 - i) * 24;
+            }
+            else
+            {
+                shift = (i - (count - 1) / 2.0) * 30;
+            }
             i++;
             <div class="pawn @(team.Id == HighlightTeamId ? "pawn-on" : "")" @key="team.Id"
-                 style="left:@Fmt.Pct(p.X / 100);top:@Fmt.Pct(p.Y / 100);--shift:@Fmt.Inv(shift)px;--team:@team.Color"
+                 style="left:@Fmt.Pct(p.X / 100);top:@Fmt.Pct(p.Y / 100);--shift:@Fmt.Inv(shift)px;--lift:@Fmt.Inv(lift)px;--team:@team.Color"
                  aria-label="@($"{team.Name}: casella {group.Key}")">
                 <TeamAvatar Team="team" Size="sm" />
             </div>

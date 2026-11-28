@@ -155,10 +155,31 @@ public static class FullGameTests
         Assert.Equal(PhaseStatus.Completata, g.StatusOf(PhaseKey.PiuVotata));
         Assert.Equal(expected, H.Total(g));
 
+        // Identikit
+        var kc = H.Load("identikit.json", BirthdayGame.Core.Serialization.GameJsonContext.Default.IdentikitContent);
+        while (true)
+        {
+            g = H.Reload(g);
+            var e = new IdentikitEngine(g, kc); e.EnsureStarted();
+            if (e.IsComplete) break;
+            if (g.Identikit.Resolved) { e.Next(); continue; }
+            switch (rng.Next(4))
+            {
+                case 0: if (!e.NextClue()) e.Nobody(); break;
+                case 1: e.NextClue(); break;
+                default:
+                    var pts = e.PointsNow;
+                    if (e.Guess(g.Teams[rng.Next(teams)].Id) is not null) expected += pts;
+                    break;
+            }
+        }
+        Assert.Equal(PhaseStatus.Completata, g.StatusOf(PhaseKey.Identikit));
+        Assert.Equal(expected, H.Total(g));
+
         // Percorso: premiazione di tutte le fasi giocate e caselle speciali
         var pc = H.Percorso();
         var path = new PathEngine(g, pc); path.EnsureStarted();
-        Assert.Equal(6, path.PendingPhases.Count);
+        Assert.Equal(7, path.PendingPhases.Count);
         foreach (var phase in path.PendingPhases.ToList())
         {
             g = H.Reload(g); path = new PathEngine(g, pc); path.EnsureStarted();

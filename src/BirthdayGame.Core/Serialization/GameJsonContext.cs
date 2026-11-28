@@ -27,6 +27,7 @@ namespace BirthdayGame.Core.Serialization;
 [JsonSerializable(typeof(Top100Content))]
 [JsonSerializable(typeof(DoveAccadeContent))]
 [JsonSerializable(typeof(PiuVotataContent))]
+[JsonSerializable(typeof(IdentikitContent))]
 [JsonSerializable(typeof(PathContent))]
 public partial class GameJsonContext : JsonSerializerContext;
 

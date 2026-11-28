@@ -207,7 +207,7 @@ public static class PathTests
     {
         var g = H.NewGame(3);
         var e = new PathEngine(g, Plain());
-        PhaseKey[] games = [PhaseKey.Jeopardy, PhaseKey.Intesa, PhaseKey.Ghigliottina, PhaseKey.Top100, PhaseKey.DoveAccade, PhaseKey.PiuVotata];
+        PhaseKey[] games = [PhaseKey.Jeopardy, PhaseKey.Intesa, PhaseKey.Ghigliottina, PhaseKey.Top100, PhaseKey.DoveAccade, PhaseKey.PiuVotata, PhaseKey.Identikit];
         Assert.False(e.CanStartNewLap);
         foreach (var phase in games)
         {
@@ -217,11 +217,11 @@ public static class PathTests
             e.AwardPhase(phase);
         }
         Assert.True(e.CanStartNewLap);
-        Assert.Equal(30, g.PositionOf("t1")); Assert.Equal(18, g.PositionOf("t2"));
+        Assert.Equal(35, g.PositionOf("t1")); Assert.Equal(21, g.PositionOf("t2"));
 
         Assert.True(e.StartNewLap());
         Assert.Equal(2, g.Lap);
-        Assert.Equal(30, g.PositionOf("t1"), "le pedine restano dove sono");
+        Assert.Equal(35, g.PositionOf("t1"), "le pedine restano dove sono");
         Assert.True(games.All(p => g.StatusOf(p) == PhaseStatus.DaGiocare));
         Assert.Equal(0, g.AwardedPhases.Count);
         Assert.Equal(0, g.PhaseScoreOf("t1", PhaseKey.Jeopardy), "i punti del giro precedente non contano");
@@ -233,7 +233,7 @@ public static class PathTests
         Assert.Equal("t2", p2[0].Team.Id);
         Assert.Equal(0, p2.First(x => x.Team.Id == "t1").Steps);
         e.AwardPhase(PhaseKey.Jeopardy);
-        Assert.Equal(23, g.PositionOf("t2"));
+        Assert.Equal(26, g.PositionOf("t2"));
         g = H.Reload(g);
         Assert.Equal(2, g.Lap);
         Assert.Equal(2, g.Events.Last().Lap);

@@ -46,6 +46,7 @@ public class GameState
     public Top100State Top100 { get; set; } = new();
     public DoveAccadeState DoveAccade { get; set; } = new();
     public PiuVotataState PiuVotata { get; set; } = new();
+    public IdentikitState Identikit { get; set; } = new();
 
     // ---------- Squadre e punteggi ----------
 
@@ -100,6 +101,7 @@ public class GameState
             case PhaseKey.Top100: Top100 = new Top100State(); break;
             case PhaseKey.DoveAccade: DoveAccade = new DoveAccadeState(); break;
             case PhaseKey.PiuVotata: PiuVotata = new PiuVotataState(); break;
+            case PhaseKey.Identikit: Identikit = new IdentikitState(); break;
         }
     }
 
@@ -166,8 +168,15 @@ public class GameState
 
     public ScoreEvent AwardSteps(string teamId, int steps, PhaseKey? phase, string note, bool manual = false)
     {
+        // La pedina non esce mai dal percorso, nemmeno "di nascosto": se si registrassero passi oltre
+        // la baita o oltre la vetta resterebbe un debito (o un credito) invisibile, e la mossa dopo
+        // darebbe un risultato diverso da quello che si vede sul tabellone.
+        var sum = Events.Where(e => e.TeamId == teamId && !e.Revoked).Sum(e => e.Steps);
+        var max = Math.Max(1, PathLength);
+        var target = Math.Clamp(Math.Clamp(sum, 0, max) + steps, 0, max);
+
         var ev = Award(teamId, 0, phase, note, manual);
-        ev.Steps = steps;
+        ev.Steps = target - sum;
         return ev;
     }
 

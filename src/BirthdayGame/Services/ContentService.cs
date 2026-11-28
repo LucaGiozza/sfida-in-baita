@@ -17,6 +17,7 @@ public class ContentService(HttpClient http)
     public Task<ContentResult<Top100Content>> Top100Async() => LoadAsync("data/top100.json", GameJsonContext.Default.Top100Content);
     public Task<ContentResult<DoveAccadeContent>> DoveAccadeAsync() => LoadAsync("data/dove-accade.json", GameJsonContext.Default.DoveAccadeContent);
     public Task<ContentResult<PiuVotataContent>> PiuVotataAsync() => LoadAsync("data/piu-votata.json", GameJsonContext.Default.PiuVotataContent);
+    public Task<ContentResult<IdentikitContent>> IdentikitAsync() => LoadAsync("data/identikit.json", GameJsonContext.Default.IdentikitContent);
     public Task<ContentResult<PathContent>> PathAsync() => LoadAsync("data/percorso.json", GameJsonContext.Default.PathContent);
 
     private async Task<ContentResult<T>> LoadAsync<T>(string path, JsonTypeInfo<T> type) where T : class

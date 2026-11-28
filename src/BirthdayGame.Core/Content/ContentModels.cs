@@ -149,6 +149,24 @@ public class PiuVotataQuestion
     public List<string> Answers { get; set; } = [];
 }
 
+public class IdentikitContent
+{
+    /// <summary>Quanti personaggi si indovinano in una giocata.</summary>
+    public int CharactersPerGame { get; set; } = 8;
+    public List<IdentikitCharacter> Characters { get; set; } = [];
+
+    public IdentikitCharacter? Find(string? id) => Characters.FirstOrDefault(c => c.Id == id);
+}
+
+public class IdentikitCharacter
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+
+    /// <summary>Gli indizi dal più vago al più facile: con il primo si prendono più punti.</summary>
+    public List<string> Clues { get; set; } = [];
+}
+
 /// <summary>Domanda con risposta: usata per le domande sui festeggiati e per quelle di riserva.</summary>
 public class FinaleQuestion
 {

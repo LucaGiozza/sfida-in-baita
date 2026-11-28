@@ -1,0 +1,190 @@
+@page "/fase/identikit"
+@inherits PhasePage
+
+<PageTitle>Identikit · Quiz in baita</PageTitle>
+
+@if (!Ready)
+{
+    <Loading />
+}
+else if (Error is not null)
+{
+    <ContentError Message="@Error" />
+}
+else
+{
+    var s = _engine!.State;
+    var c = _engine.Current;
+    var result = _engine.ResultOfCurrent;
+    <GameFrame Title="Identikit" Icon="🕵️" Phase="PhaseKey.Identikit" HighlightTeamId="@result?.TeamId"
+               Subtitle="@(c is null ? "Gioco concluso" : $"Personaggio {s.Cursor + 1} di {_engine.TotalCharacters}")">
+        <ChildContent>
+            @if (c is null)
+            {
+                <section class="stage stage-done">
+                    <PhaseSummary Phase="PhaseKey.Identikit" />
+                </section>
+            }
+            else if (!s.IntroSeen)
+            {
+                <section class="stage stage-intro">
+                    <h2 class="intro-title">Identikit</h2>
+                    <p class="intro-tip">Chi è il personaggio famoso? Cinque indizi, dal più vago al più facile.</p>
+                    <ul class="intro-rules">
+                        <li>Giocano tutte le squadre insieme: chi lo sa, lo dice ad alta voce.</li>
+                        <li>Con un solo indizio vale 5 punti, poi 4, 3, 2 e con tutti e cinque 1 punto.</li>
+                        <li>Si può tentare quante volte si vuole: sbagliare non costa nulla.</li>
+                        <li>I personaggi da indovinare sono @_engine.TotalCharacters.</li>
+                    </ul>
+                </section>
+            }
+            else
+            {
+                <section class="stage stage-identikit @FlashClass" @key="FlashKey">
+                    <div class="idk-head">
+                        @if (s.Resolved)
+                        {
+                            <div class="idk-name">
+                                <span>Era</span>
+                                <strong>@c.Name</strong>
+                            </div>
+                            @if (result?.TeamId is { } winner)
+                            {
+                                <p class="where-result ok">+@result.Points a @TeamOf(winner).Name</p>
+                            }
+                            else
+                            {
+                                <p class="where-result ko">Nessuno l’ha indovinato</p>
+                            }
+                        }
+                        else
+                        {
+                            <p class="idk-question">Chi è?</p>
+                            <div class="idk-prize" aria-label="@($"In palio {_engine.PointsNow} punti")">
+                                <span>In palio</span>
+                                <strong @key="_engine.PointsNow">@_engine.PointsNow</strong>
+                                <span>@(_engine.PointsNow == 1 ? "punto" : "punti")</span>
+                            </div>
+                        }
+                    </div>
+                    <ol class="idk-clues">
+                        @for (var i = 0; i < c.Clues.Count; i++)
+                        {
+                            var n = i + 1;
+                            // a personaggio svelato si mostrano tutti gli indizi, anche quelli che non sono serviti
+                            var open = s.Resolved || n <= _engine.CluesShown;
+                            <li class="idk-clue @(open ? "idk-open" : "idk-closed") @(open && n == _engine.CluesShown && !s.Resolved ? "idk-last" : "")" @key="n">
+                                <span class="idk-num">@n</span>
+                                <span class="idk-text">@(open ? c.Clues[i] : "Indizio coperto")</span>
+                                <span class="idk-worth">@(c.Clues.Count - n + 1)</span>
+                            </li>
+                        }
+                    </ol>
+                </section>
+            }
+        </ChildContent>
+        <HostBar>
+            @if (c is null)
+            {
+                <div class="host-left"></div>
+                <div class="host-right"><button class="btn btn-primary btn-lg" @onclick="GoHub">Vai al percorso</button></div>
+            }
+            else if (!s.IntroSeen)
+            {
+                <div class="host-left"></div>
+                <div class="host-right"><button class="btn btn-gold btn-xl" @onclick="Begin">Vai al primo personaggio</button></div>
+            }
+            else if (s.Resolved)
+            {
+                <div class="host-left"></div>
+                <div class="host-right"><button class="btn btn-primary btn-lg" @onclick="Next">@(s.Cursor + 1 >= _engine.TotalCharacters ? "Concludi il gioco" : "Prossimo personaggio")</button></div>
+            }
+            else if (_choosing)
+            {
+                <div class="host-left"><button class="btn btn-ghost" @onclick="() => _choosing = false">Annulla</button></div>
+                <div class="host-right idk-teams">
+                    <span class="host-hint">Chi l’ha indovinato?</span>
+                    @foreach (var team in G.Teams)
+                    {
+                        var id = team.Id;
+                        <button class="btn btn-ok btn-lg idk-team" style="--team:@team.Color" @onclick="() => Guess(id)">
+                            <TeamAvatar Team="team" Size="xs" /> @team.Name
+                        </button>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="host-left">
+                    <button class="btn btn-ghost" @onclick="() => _confirmNobody = true">Nessuno lo sa</button>
+                </div>
+                <div class="host-right">
+                    @if (_engine.HasMoreClues)
+                    {
+                        <button class="btn btn-ghost btn-lg" @onclick="NextClue">Prossimo indizio</button>
+                    }
+                    <button class="btn btn-ok btn-lg" @onclick="() => _choosing = true">Indovinato!</button>
+                </div>
+            }
+        </HostBar>
+    </GameFrame>
+
+    <ConfirmDialog Visible="_confirmNobody" Title="Svelare il personaggio?"
+                   Message="Nessuna squadra prende punti e si passa al prossimo."
+                   ConfirmText="Svela" OnConfirm="Nobody" OnCancel="() => _confirmNobody = false" />
+}
+
+@code {
+    private IdentikitEngine? _engine;
+    private bool _choosing;
+    private bool _confirmNobody;
+
+    protected override PhaseKey Phase => PhaseKey.Identikit;
+
+    protected override async Task<string?> InitAsync()
+    {
+        var content = await Content.IdentikitAsync();
+        if (content.Value is null) return content.Error;
+        if (content.Value.Characters.Count == 0) return "Il file identikit.json non contiene personaggi.";
+        _engine = new IdentikitEngine(G, content.Value, Game.Seen);
+        _engine.EnsureStarted();
+        return null;
+    }
+
+    private async Task Begin()
+    {
+        _engine!.State.IntroSeen = true;
+        await SaveAsync();
+    }
+
+    private async Task NextClue()
+    {
+        if (!_engine!.NextClue()) return;
+        await SaveAsync();
+        await Sound.PlayAsync("reveal");
+    }
+
+    private async Task Guess(string teamId)
+    {
+        _choosing = false;
+        if (_engine!.Guess(teamId) is null) return;
+        await SaveAsync();
+        Flash(true);
+        await Sound.PlayAsync("correct");
+    }
+
+    private async Task Nobody()
+    {
+        _confirmNobody = false;
+        if (!_engine!.Nobody()) return;
+        await SaveAsync();
+        await Sound.PlayAsync("wrong");
+    }
+
+    private async Task Next()
+    {
+        _choosing = false;
+        _engine!.Next();
+        await SaveAsync();
+    }
+}
