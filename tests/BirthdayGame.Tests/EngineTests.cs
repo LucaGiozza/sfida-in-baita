@@ -11,7 +11,7 @@ public static class EngineTests
     [Test]
     public static void Jeopardy_turniAlternati_soloLaSquadraDiTurnoPrendePunti()
     {
-        var g = H.NewGame(3);
+        var g = H.NewGameT1Last(3);
         var e = new JeopardyEngine(g, H.Jeopardy());
         e.EnsureStarted();
         Assert.Equal("t1", e.CurrentTeamId);
@@ -34,7 +34,7 @@ public static class EngineTests
     [Test]
     public static void Jeopardy_penalitaSeAttivata()
     {
-        var g = H.NewGame(2);
+        var g = H.NewGameT1Last(2);
         var c = H.Jeopardy();
         c.PenaltyOnWrong = true;
         var e = new JeopardyEngine(g, c);
@@ -53,7 +53,7 @@ public static class EngineTests
     [Test]
     public static void Jeopardy_annullaPrimaDellaRisposta_nonConsumaIlTurno()
     {
-        var g = H.NewGame(2);
+        var g = H.NewGameT1Last(2);
         var e = new JeopardyEngine(g, H.Jeopardy());
         e.EnsureStarted();
         var a = e.Board[0].Questions[0].Id;
@@ -95,7 +95,7 @@ public static class EngineTests
     [Test]
     public static void Jeopardy_ripresaDopoRiapertura_domandaAperta()
     {
-        var g = H.NewGame(2);
+        var g = H.NewGameT1Last(2);
         var e = new JeopardyEngine(g, H.Jeopardy());
         e.EnsureStarted();
         var open = e.Board[2].Questions.First(q => q.Value == 300).Id;
@@ -117,7 +117,7 @@ public static class EngineTests
     [Test]
     public static void Intesa_paroleGiusteAssegnateSubito_eLimitePasso()
     {
-        var g = H.NewGame(2);
+        var g = H.NewGameT1Last(2);
         var c = H.Intesa();
         var e = new IntesaEngine(g, c);
         e.EnsureStarted();
@@ -127,7 +127,7 @@ public static class EngineTests
         var first = e.State.CurrentWord;
         Assert.NotNull(first);
         var team = e.CurrentTeamId!;
-        Assert.Equal("t2", team, "nella seconda fase inizia la seconda squadra");
+        Assert.Equal("t1", team, "comincia la squadra più indietro");
         e.Correct(); e.Correct();
         Assert.Equal(2 * c.PointsPerWord, g.ScoreOf(team));
         for (var i = 0; i < c.MaxPasses; i++) Assert.True(e.Pass());
@@ -135,7 +135,7 @@ public static class EngineTests
         Assert.Equal(0, e.PassesLeft);
         Assert.True(e.Error());
         Assert.Equal(2 * c.PointsPerWord - c.ErrorPenalty, g.ScoreOf(team));
-        Assert.Equal(0, g.ScoreOf("t1"));
+        Assert.Equal(0, g.ScoreOf("t2"));
     }
 
     [Test]
@@ -223,7 +223,7 @@ public static class EngineTests
     [Test]
     public static void Ghigliottina_dimezzaAdOgniErrore_eAssegnaIlMontepremi()
     {
-        var g = H.NewGame(2);
+        var g = H.NewGameT1Last(2);
         var c = H.Ghigliottina();
         var e = new GhigliottinaEngine(g, c);
         e.EnsureStarted();

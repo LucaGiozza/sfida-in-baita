@@ -239,9 +239,28 @@ public class GameState
     /// </summary>
     public List<string> RotatedTeamOrder(PhaseKey key)
     {
+        // Regola in uso: comincia la squadra più indietro sul percorso (se le ultime sono in più d’una,
+        // una di loro a sorte), poi si prosegue nell’ordine in cui le squadre sono state inserite.
         if (Teams.Count == 0) return [];
-        var shift = Math.Max(0, Phases.IndexOf(key)) % Teams.Count;
-        return [.. Teams.Skip(shift).Concat(Teams.Take(shift)).Select(t => t.Id)];
+        var ids = Teams.Select(t => t.Id).ToList();
+        var lowest = ids.Min(PositionOf);
+        var last = ids.Where(id => PositionOf(id) == lowest).ToList();
+        // sorteggio riproducibile: riaprendo l’app la squadra estratta resta la stessa
+        var starter = last[new Random(unchecked(Seed * 131 + ((int)key + 1) * 6151 + RoundOf(key) * 389)).Next(last.Count)];
+        var shift = ids.IndexOf(starter);
+        return [.. ids.Skip(shift), .. ids.Take(shift)];
+    }
+
+    /// <summary>
+    /// Fa giocare subito un’altra squadra scambiandola di posto con quella di turno: nessuno
+    /// perde il turno, chi cede il posto gioca quando sarebbe toccato all’altra.
+    /// </summary>
+    public static bool SwapTurn(List<string> order, int currentIndex, string teamId)
+    {
+        var other = order.IndexOf(teamId);
+        if (other < 0 || currentIndex < 0 || currentIndex >= order.Count || other == currentIndex) return false;
+        (order[currentIndex], order[other]) = (order[other], order[currentIndex]);
+        return true;
     }
 
     /// <summary>Generatore casuale riproducibile per una fase.</summary>

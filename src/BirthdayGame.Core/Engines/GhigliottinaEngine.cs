@@ -43,6 +43,18 @@ public class GhigliottinaEngine(GameState game, GhigliottinaContent content, IRe
 
     public int CurrentPairIndex => S.Current?.Chosen.Count ?? 0;
 
+    /// <summary>Le squadre che possono giocare al posto di quella di turno: solo prima di «Inizia», e solo chi deve ancora giocare.</summary>
+    public List<string> SwitchableTeams =>
+        S.Current is { Stage: GhigliottinaStage.Intro } ? [.. S.TeamOrder.Skip(S.TeamPos + 1)] : [];
+
+    public bool SwitchTo(string teamId)
+    {
+        if (!SwitchableTeams.Contains(teamId) || S.Current is null) return false;
+        if (!GameState.SwapTurn(S.TeamOrder, S.TeamPos, teamId)) return false;
+        S.Current.TeamId = S.TeamOrder[S.TeamPos];
+        return true;
+    }
+
     public void Begin()
     {
         if (S.Current is { Stage: GhigliottinaStage.Intro }) S.Current.Stage = GhigliottinaStage.Choosing;

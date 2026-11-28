@@ -76,13 +76,27 @@ public static class LogicTests
     }
 
     [Test]
-    public static void OrdineTurni_ruotaTraLeFasi()
+    public static void OrdineTurni_parteChiEPiuIndietro_poiOrdineDiInserimento()
     {
         var g = H.NewGame(3);
-        Assert.Equal("t1,t2,t3", string.Join(",", g.RotatedTeamOrder(PhaseKey.Jeopardy)));
-        Assert.Equal("t2,t3,t1", string.Join(",", g.RotatedTeamOrder(PhaseKey.Intesa)));
-        Assert.Equal("t3,t1,t2", string.Join(",", g.RotatedTeamOrder(PhaseKey.Ghigliottina)));
-        Assert.Equal("t1,t2,t3", string.Join(",", g.RotatedTeamOrder(PhaseKey.Top100)));
+        g.AwardSteps("t1", 8, null, ""); g.AwardSteps("t2", 3, null, ""); g.AwardSteps("t3", 5, null, "");
+        foreach (var phase in g.Phases)
+            Assert.Equal("t2,t3,t1", string.Join(",", g.RotatedTeamOrder(phase)), "ultima la t2: parte lei, poi t3 e t1");
+        g.AwardSteps("t2", 10, null, "");
+        Assert.Equal("t3,t1,t2", string.Join(",", g.RotatedTeamOrder(PhaseKey.Jeopardy)), "ora l’ultima è la t3");
+
+        // ultime a pari merito: parte una di loro a sorte, mai chi è davanti, e riaprendo resta la stessa
+        var starters = new HashSet<string>();
+        for (var seed = 1; seed <= 40; seed++)
+        {
+            var tie = H.NewGame(3, seed);
+            tie.AwardSteps("t1", 6, null, "");
+            var order = tie.RotatedTeamOrder(PhaseKey.Intesa);
+            Assert.True(order[0] is "t2" or "t3", $"seme {seed}: è partita {order[0]}");
+            Assert.Equal(string.Join(",", order), string.Join(",", H.Reload(tie).RotatedTeamOrder(PhaseKey.Intesa)), "riaprendo non cambia");
+            starters.Add(order[0]);
+        }
+        Assert.Equal(2, starters.Count, "su tante partite capitano entrambe");
     }
 
     [Test]

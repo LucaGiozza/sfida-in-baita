@@ -45,7 +45,7 @@ else
                         <p class="q-text voted-question">@q.Question</p>
                         @if (teamId is not null)
                         {
-                            <TurnBanner Team="TeamOf(teamId)" Text="tocca a voi rispondere" />
+                            <TurnBanner Team="TeamOf(teamId)" Text="tocca a voi rispondere" SwitchTeams="Switchable()" OnSwitch="SwitchTeam" />
                         }
                         else
                         {
@@ -129,6 +129,13 @@ else
     private bool _confirmConclude;
 
     protected override PhaseKey Phase => PhaseKey.PiuVotata;
+
+    private IReadOnlyList<Team> Switchable() => [.. _engine!.SwitchableTeams.Select(TeamOf)];
+
+    private async Task SwitchTeam(string teamId)
+    {
+        if (_engine!.SwitchTo(teamId)) await SaveAsync();
+    }
 
     protected override async Task<string?> InitAsync()
     {

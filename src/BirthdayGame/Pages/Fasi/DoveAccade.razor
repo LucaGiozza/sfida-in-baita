@@ -43,7 +43,7 @@ else
                 <section class="stage stage-where @FlashClass" @key="FlashKey">
                     @if (answering is not null)
                     {
-                        <TurnBanner Team="TeamOf(answering)" Text="@(_engine.IsSteal ? "può rubare il punto" : "è la vostra domanda")" />
+                        <TurnBanner Team="TeamOf(answering)" Text="@(_engine.IsSteal ? "può rubare il punto" : "è la vostra domanda")" SwitchTeams="Switchable()" OnSwitch="SwitchTeam" />
                     }
                     else if (s.WinnerTeamId is not null)
                     {
@@ -109,6 +109,13 @@ else
     private DoveAccadeEngine? _engine;
 
     protected override PhaseKey Phase => PhaseKey.DoveAccade;
+
+    private IReadOnlyList<Team> Switchable() => [.. _engine!.SwitchableTeams.Select(TeamOf)];
+
+    private async Task SwitchTeam(string teamId)
+    {
+        if (_engine!.SwitchTo(teamId)) await SaveAsync();
+    }
 
     protected override async Task<string?> InitAsync()
     {

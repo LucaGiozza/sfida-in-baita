@@ -75,6 +75,30 @@ public class Top100Engine(GameState game, Top100Content content, IReadOnlySet<st
     /// <summary>Quale risposta sta dando la squadra di turno (1, 2...).</summary>
     public int AnswerNumber => S.TeamOrder.Count == 0 ? 1 : S.TurnInList / S.TeamOrder.Count + 1;
 
+    /// <summary>
+    /// Le squadre che possono rispondere al posto di quella di turno: quelle che in questo giro
+    /// di risposte devono ancora parlare (così ognuna dà sempre lo stesso numero di risposte).
+    /// </summary>
+    public List<string> SwitchableTeams
+    {
+        get
+        {
+            if (S.CurrentListId is null || CurrentTeamId is null) return [];
+            var n = S.TeamOrder.Count;
+            var start = Math.Max(0, S.RoundListIds.IndexOf(S.CurrentListId));
+            var inPass = S.TurnInList % n;
+            return [.. Enumerable.Range(inPass + 1, n - inPass - 1).Select(m => S.TeamOrder[(start + S.TurnInList - inPass + m) % n])];
+        }
+    }
+
+    public bool SwitchTo(string teamId)
+    {
+        if (!SwitchableTeams.Contains(teamId) || S.CurrentListId is null) return false;
+        var n = S.TeamOrder.Count;
+        var start = Math.Max(0, S.RoundListIds.IndexOf(S.CurrentListId));
+        return GameState.SwapTurn(S.TeamOrder, (start + S.TurnInList) % n, teamId);
+    }
+
     public IEnumerable<Top100Answer> AnswersFor(string listId) => S.Answers.Where(a => a.ListId == listId);
 
     public Top100Answer? TakenBy(string listId, int rank) =>

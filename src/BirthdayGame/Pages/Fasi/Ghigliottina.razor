@@ -27,7 +27,7 @@ else
             else if (turn.Stage == GhigliottinaStage.Intro)
             {
                 <section class="stage stage-intro">
-                    <TurnBanner Team="TeamOf(turn.TeamId)" Text="@($"montepremi iniziale {turn.Prize} punti")" />
+                    <TurnBanner Team="TeamOf(turn.TeamId)" Text="@($"montepremi iniziale {turn.Prize} punti")" SwitchTeams="Switchable()" OnSwitch="SwitchTeam" />
                     <p class="intro-tip">Cinque coppie di parole: scegliete quella che porta alla soluzione. Ogni scelta sbagliata dimezza il montepremi.</p>
                     @if (_engine.NotEnoughPuzzles)
                     {
@@ -166,6 +166,13 @@ else
     private int _prizeKey;
 
     protected override PhaseKey Phase => PhaseKey.Ghigliottina;
+
+    private IReadOnlyList<Team> Switchable() => [.. _engine!.SwitchableTeams.Select(TeamOf)];
+
+    private async Task SwitchTeam(string teamId)
+    {
+        if (_engine!.SwitchTo(teamId)) await SaveAsync();
+    }
 
     protected override async Task<string?> InitAsync()
     {

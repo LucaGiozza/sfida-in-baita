@@ -4821,3 +4821,63 @@ aside.where-detail p {
 @media (max-width: 900px) and (orientation: portrait) {
     .idk-team { max-width: 100%; }
 }
+
+/* Identikit: il nome del personaggio, visibile solo quando il conduttore lo chiede */
+.idk-peek {
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.idk-peek-on {
+    border: 2px solid var(--gold);
+    background: rgba(255, 201, 77, 0.14);
+    color: var(--gold);
+}
+
+/* ---------- Cambio della squadra di turno ---------- */
+
+.turn-change {
+    flex: none;
+    min-height: 44px;
+    padding: 0 16px;
+    margin-left: 4px;
+    border-radius: 99px;
+    border: 1px solid var(--line-strong);
+    background: rgba(20, 8, 38, 0.45);
+    color: var(--lilac);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.turn-change:active {
+    transform: scale(0.96);
+    color: var(--ink);
+}
+
+.turn-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.turn-choice {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: flex-start;
+    border: 2px solid var(--team);
+    background: color-mix(in srgb, var(--team) 18%, var(--stage-2));
+    color: var(--ink);
+    text-align: left;
+}
+
+.turn-choice span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

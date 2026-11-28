@@ -61,6 +61,16 @@ public class DoveAccadeEngine(GameState game, DoveAccadeContent content, IReadOn
 
     public bool IsSteal => !S.Resolved && S.Attempt > 0;
 
+    /// <summary>
+    /// Le squadre a cui si può dare questa domanda al posto di quella di turno: solo prima di una
+    /// risposta, e solo quelle che in questo giro non hanno ancora avuto la loro domanda.
+    /// </summary>
+    public List<string> SwitchableTeams =>
+        IsComplete || S.Resolved || S.Attempt > 0 ? [] : [.. S.TeamOrder.Skip(S.Cursor % S.TeamOrder.Count + 1)];
+
+    public bool SwitchTo(string teamId) =>
+        SwitchableTeams.Contains(teamId) && GameState.SwapTurn(S.TeamOrder, S.Cursor % S.TeamOrder.Count, teamId);
+
     public DoveAccadeOutcome Choose(int option)
     {
         var q = CurrentQuestion;

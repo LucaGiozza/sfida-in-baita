@@ -116,6 +116,10 @@ else
             else
             {
                 <div class="host-left">
+                    @* Solo per il conduttore: il nome compare dentro il pulsante, in piccolo, e si nasconde con un altro tocco *@
+                    <button class="btn idk-peek @(_peek ? "idk-peek-on" : "btn-ghost")" aria-pressed="@(_peek ? "true" : "false")" @onclick="() => _peek = !_peek">
+                        @(_peek ? c.Name : "Mostra personaggio")
+                    </button>
                     <button class="btn btn-ghost" @onclick="() => _confirmNobody = true">Nessuno lo sa</button>
                 </div>
                 <div class="host-right">
@@ -138,6 +142,7 @@ else
     private IdentikitEngine? _engine;
     private bool _choosing;
     private bool _confirmNobody;
+    private bool _peek;
 
     protected override PhaseKey Phase => PhaseKey.Identikit;
 
@@ -184,6 +189,7 @@ else
     private async Task Next()
     {
         _choosing = false;
+        _peek = false;
         _engine!.Next();
         await SaveAsync();
     }

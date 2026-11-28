@@ -1,153 +1,156 @@
 {
   // Identikit: per ogni personaggio cinque indizi, dal più vago al più facile.
   // Con un solo indizio si prendono 5 punti, con tutti e cinque 1 punto.
-  // Regola per scriverli: il primo indizio non deve far capire nemmeno che mestiere fa;
+  // Regola per scriverli: i primi due indizi devono essere fatti che non conosce quasi nessuno
+  // (NON l'aneddoto famoso del personaggio) e non devono far capire che mestiere fa;
   // il mestiere si intuisce dal terzo, il quinto è quasi il nome.
+  // category: sport, musica, cinema, tv, altro. Non ne escono mai due uguali di fila,
+  // e in una giocata al massimo metà sono della stessa categoria.
   // charactersPerGame: quanti personaggi si indovinano in una giocata.
   "charactersPerGame": 8,
   "characters": [
-    {"id": "id-scotti", "name": "Gerry Scotti", "clues": [
+    {"id": "id-scotti", "name": "Gerry Scotti", "category": "tv", "clues": [
       "È nato in un piccolo paese in provincia di Pavia e ha studiato giurisprudenza senza laurearsi.",
       "Per qualche anno è stato deputato in Parlamento.",
       "Ha cominciato alla radio, come disc jockey.",
       "Il suo vero nome è Virginio, e in TV lo chiamano «lo zio».",
       "Ha condotto «Chi vuol essere milionario?», «Caduta libera» e «La ruota della fortuna»."]},
-    {"id": "id-sinner", "name": "Jannik Sinner", "clues": [
-      "È nato nel 2001 e in casa sua si parla tedesco.",
-      "I suoi genitori lavoravano in un rifugio di montagna: il padre cuoco, la madre cameriera.",
-      "A tredici anni lasciò casa per trasferirsi in Liguria ad allenarsi.",
-      "Ha i capelli rossi, e i suoi tifosi più famosi si vestono da carote.",
-      "È stato il primo italiano numero 1 del mondo nel tennis."]},
-    {"id": "id-ronaldo", "name": "Cristiano Ronaldo", "clues": [
-      "È nato su un’isola dell’oceano Atlantico.",
+    {"id": "id-cobolli", "name": "Flavio Cobolli", "category": "sport", "clues": [
+      "Da ragazzino giocava a calcio nelle giovanili della Roma, da terzino.",
+      "È nato a Firenze ma è cresciuto a Roma, ed è amico d’infanzia del calciatore Edoardo Bove.",
+      "Suo padre, ex professionista dello stesso sport, è anche il suo allenatore.",
+      "Nel 2025 è arrivato ai quarti di finale a Wimbledon.",
+      "Tennista romano, tra i protagonisti della Coppa Davis vinta dall’Italia nel 2025."]},
+    {"id": "id-ronaldo", "name": "Cristiano Ronaldo", "category": "sport", "clues": [
       "Il suo secondo nome è un omaggio a un presidente americano che era stato attore.",
       "A quindici anni fu operato al cuore per un’aritmia.",
+      "È nato su un’isola dell’oceano Atlantico, e l’aeroporto della sua città porta il suo nome.",
       "Ha giocato a Manchester, Madrid, Torino e in Arabia Saudita.",
       "Portoghese, cinque Palloni d’Oro, per tutti è CR7."]},
-    {"id": "id-messi", "name": "Lionel Messi", "clues": [
+    {"id": "id-messi", "name": "Lionel Messi", "category": "sport", "clues": [
       "Ha origini italiane: i suoi antenati partirono dalle Marche.",
+      "Da bambino lo accompagnava agli allenamenti la nonna, a cui dedica i gol indicando il cielo.",
       "Il suo primo contratto importante fu firmato su un tovagliolo di carta.",
-      "Da ragazzino aveva un problema di crescita, e le cure gliele pagò il club che lo ingaggiò.",
       "Ha vinto otto Palloni d’Oro.",
       "Argentino, bandiera del Barcellona, campione del mondo nel 2022."]},
-    {"id": "id-rossi", "name": "Valentino Rossi", "clues": [
-      "È nato a Urbino nel 1979.",
+    {"id": "id-rossi", "name": "Valentino Rossi", "category": "sport", "clues": [
+      "È un grande tifoso dell’Inter.",
+      "Per alcuni anni ha avuto la residenza a Londra.",
       "Suo padre faceva il suo stesso mestiere.",
-      "Ha ricevuto una laurea ad honorem, e da lì viene il suo soprannome.",
       "Ha gareggiato per tutta la carriera con il numero 46.",
       "Nove volte campione del mondo di motociclismo, «il Dottore»."]},
-    {"id": "id-zalone", "name": "Checco Zalone", "clues": [
+    {"id": "id-zalone", "name": "Checco Zalone", "category": "cinema", "clues": [
       "È laureato in giurisprudenza.",
-      "È pugliese e ha cominciato suonando il pianoforte nei locali.",
+      "Ha cominciato suonando il pianoforte nei locali della sua regione, la Puglia.",
       "Il suo nome d’arte, in dialetto barese, vuol dire più o meno «che cafone!».",
       "Suoi sono i film italiani che hanno incassato di più nella storia.",
       "«Quo vado?», «Sole a catinelle», «Tolo Tolo»."]},
-    {"id": "id-fedez", "name": "Fedez", "clues": [
-      "È nato a Milano nel 1989 ed è cresciuto nell’hinterland, tra Buccinasco e Corsico.",
+    {"id": "id-fedez", "name": "Fedez", "category": "musica", "clues": [
+      "Ha lanciato una linea di smalti per unghie.",
       "Ha lasciato il liceo artistico prima del diploma.",
-      "È stato giudice di un talent show musicale.",
-      "Ha condotto il podcast «Muschio Selvaggio».",
+      "È cresciuto nell’hinterland di Milano, tra Buccinasco e Corsico.",
+      "È stato giudice di un talent show e ha condotto il podcast «Muschio Selvaggio».",
       "Rapper, all’anagrafe Federico Lucia, ex marito di Chiara Ferragni."]},
-    {"id": "id-dicaprio", "name": "Leonardo DiCaprio", "clues": [
+    {"id": "id-dicaprio", "name": "Leonardo DiCaprio", "category": "cinema", "clues": [
       "Il suo nome fu scelto dalla madre davanti a un quadro, in un museo italiano.",
-      "È nato a Los Angeles e ha origini italiane e tedesche.",
+      "Ha origini italiane e tedesche, e da bambino passava le estati in Germania dai nonni.",
       "È un attivista per l’ambiente e ha parlato alle Nazioni Unite.",
       "Ha vinto l’Oscar solo nel 2016, dopo anni di candidature andate a vuoto.",
       "«Titanic», «Inception», «The Wolf of Wall Street»."]},
-    {"id": "id-ibra", "name": "Zlatan Ibrahimović", "clues": [
+    {"id": "id-ibra", "name": "Zlatan Ibrahimović", "category": "sport", "clues": [
       "È cintura nera di taekwondo.",
+      "Nella sua città gli dedicarono una statua, che poi fu vandalizzata e rimossa.",
       "È nato in Svezia da genitori arrivati dai Balcani.",
-      "Parla spesso di sé in terza persona.",
-      "Ha vinto campionati in Olanda, Italia, Spagna e Francia.",
+      "Parla spesso di sé in terza persona e ha vinto campionati in quattro paesi diversi.",
       "Attaccante svedese, ha giocato con Juventus, Inter e Milan: «Ibra»."]},
-    {"id": "id-federer", "name": "Roger Federer", "clues": [
-      "Ha quattro figli: due coppie di gemelli.",
+    {"id": "id-federer", "name": "Roger Federer", "category": "sport", "clues": [
+      "Da bambino faceva il raccattapalle in un torneo della sua città.",
       "Sua madre è sudafricana.",
-      "Da ragazzo in campo spaccava le racchette; da adulto è diventato un simbolo di eleganza.",
+      "Ha quattro figli: due coppie di gemelli.",
       "Ha vinto Wimbledon otto volte.",
       "Tennista svizzero, venti titoli del Grande Slam."]},
-    {"id": "id-bolt", "name": "Usain Bolt", "clues": [
+    {"id": "id-bolt", "name": "Usain Bolt", "category": "sport", "clues": [
+      "È nato con la scoliosi.",
       "Da ragazzo il suo sport preferito era il cricket.",
-      "Durante le gare più importanti della sua vita mangiò quasi solo crocchette di pollo.",
       "Dopo il ritiro ha provato a fare il calciatore in Australia.",
       "Il suo gesto simbolo imita un fulmine.",
       "Giamaicano, detiene i record del mondo dei 100 e dei 200 metri."]},
-    {"id": "id-totti", "name": "Francesco Totti", "clues": [
+    {"id": "id-totti", "name": "Francesco Totti", "category": "sport", "clues": [
+      "È ambasciatore dell’UNICEF.",
+      "Ha prestato la voce a un personaggio dei Simpson.",
       "Ha pubblicato libri di barzellette su se stesso, per beneficenza.",
-      "Ha giocato per venticinque anni con una sola maglia.",
-      "Festeggiava i gol con il pollice in bocca.",
-      "È stato campione del mondo nel 2006.",
-      "Il capitano e numero 10 della Roma."]},
-    {"id": "id-buffon", "name": "Gianluigi Buffon", "clues": [
+      "Ha giocato venticinque anni con una sola maglia, festeggiando i gol con il pollice in bocca.",
+      "Il capitano e numero 10 della Roma, campione del mondo nel 2006."]},
+    {"id": "id-buffon", "name": "Gianluigi Buffon", "category": "sport", "clues": [
       "Sua madre è stata campionessa italiana di lancio del disco.",
       "Da ragazzino giocava a centrocampo.",
       "Ha esordito in Serie A a diciassette anni, contro il Milan.",
       "Nel 2001 fu il più pagato di sempre nel suo ruolo.",
       "Portiere della Juventus e della Nazionale, campione del mondo nel 2006."]},
-    {"id": "id-depp", "name": "Johnny Depp", "clues": [
-      "Da ragazzo voleva fare il musicista e suonava la chitarra in una band.",
-      "Per mantenersi vendeva penne al telefono.",
+    {"id": "id-depp", "name": "Johnny Depp", "category": "cinema", "clues": [
+      "Per mantenersi, da giovane vendeva penne al telefono.",
+      "Voleva fare il musicista e suonava la chitarra in una band.",
       "Ha lavorato otto volte con lo stesso regista, Tim Burton.",
       "È stato Edward mani di forbice e Willy Wonka.",
       "È il capitano Jack Sparrow dei «Pirati dei Caraibi»."]},
-    {"id": "id-gaga", "name": "Lady Gaga", "clues": [
+    {"id": "id-gaga", "name": "Lady Gaga", "category": "musica", "clues": [
       "Ha imparato a suonare il pianoforte a quattro anni.",
       "Ha frequentato una scuola cattolica femminile a New York.",
       "Il suo nome d’arte viene da una canzone dei Queen.",
       "Si presentò a una premiazione con un vestito fatto di carne cruda.",
       "«Poker Face», «Bad Romance», «Shallow»."]},
-    {"id": "id-musk", "name": "Elon Musk", "clues": [
-      "È nato in Sudafrica.",
+    {"id": "id-musk", "name": "Elon Musk", "category": "altro", "clues": [
       "A dodici anni vendette un videogioco programmato da lui.",
-      "Uno dei suoi primi successi fu un servizio di pagamenti online.",
+      "Ha la cittadinanza di tre paesi diversi.",
+      "È nato in Sudafrica, e uno dei suoi primi successi fu un servizio di pagamenti online.",
       "Ha comprato un social network e gli ha cambiato nome.",
       "È il capo di Tesla e di SpaceX."]},
-    {"id": "id-balotelli", "name": "Mario Balotelli", "clues": [
-      "È nato a Palermo da genitori ghanesi.",
+    {"id": "id-balotelli", "name": "Mario Balotelli", "category": "sport", "clues": [
+      "Da neonato fu operato più volte all’intestino.",
+      "Ha ottenuto la cittadinanza italiana solo a diciotto anni.",
       "È cresciuto in provincia di Brescia, con una famiglia affidataria.",
-      "Ha esordito in Serie A a diciassette anni.",
       "Dopo un gol mostrò una maglietta con scritto «Why always me?».",
       "«SuperMario», la doppietta alla Germania agli Europei del 2012."]},
-    {"id": "id-damiano", "name": "Damiano David", "clues": [
+    {"id": "id-damiano", "name": "Damiano David", "category": "musica", "clues": [
       "I suoi genitori sono assistenti di volo.",
       "Da ragazzo giocava a basket.",
       "Ha cominciato esibendosi per strada, in via del Corso a Roma.",
       "Ha vinto Sanremo e l’Eurovision nello stesso anno.",
       "È il cantante dei Måneskin."]},
-    {"id": "id-cruise", "name": "Tom Cruise", "clues": [
+    {"id": "id-cruise", "name": "Tom Cruise", "category": "cinema", "clues": [
+      "Da bambino cambiò una quindicina di scuole in pochi anni.",
       "Da ragazzo voleva farsi prete e passò un anno in seminario.",
-      "È dislessico.",
-      "Gira di persona le scene più pericolose dei suoi film.",
+      "È dislessico, e gira di persona le scene più pericolose del suo lavoro.",
       "Ha il brevetto da pilota, come uno dei suoi personaggi più famosi.",
       "«Top Gun» e «Mission: Impossible»."]},
-    {"id": "id-jordan", "name": "Michael Jordan", "clues": [
-      "Al liceo non fu preso nella prima squadra della sua scuola.",
-      "A metà carriera lasciò tutto per provare un altro sport, il baseball.",
-      "Ha recitato in un film insieme a Bugs Bunny.",
-      "Ha vinto sei titoli con i Chicago Bulls.",
-      "Il numero 23, le scarpe che portano il suo nome."]},
-    {"id": "id-amadeus", "name": "Amadeus", "clues": [
+    {"id": "id-jordan", "name": "Michael Jordan", "category": "sport", "clues": [
+      "È laureato in geografia.",
+      "Per scaramanzia indossava sempre, sotto la divisa, i pantaloncini della sua università.",
+      "È proprietario di una scuderia di auto da corsa.",
+      "A metà carriera lasciò tutto per provare il baseball, e recitò in un film con Bugs Bunny.",
+      "Sei titoli con i Chicago Bulls, il numero 23, le scarpe che portano il suo nome."]},
+    {"id": "id-amadeus", "name": "Amadeus", "category": "tv", "clues": [
       "È nato a Ravenna ma è cresciuto a Verona.",
-      "È diplomato geometra e ha cominciato in radio.",
-      "È un tifoso sfegatato dell’Inter.",
+      "È diplomato geometra.",
+      "Ha cominciato in radio, ed è un tifoso sfegatato dell’Inter.",
       "Ha condotto «I soliti ignoti» e «Affari tuoi».",
       "Ha presentato cinque Festival di Sanremo di fila."]},
-    {"id": "id-kobe", "name": "Kobe Bryant", "clues": [
-      "Ha passato parte dell’infanzia in Italia e parlava italiano.",
-      "Il suo nome viene da una pregiata carne giapponese.",
-      "Ha vinto un Oscar per un cortometraggio d’animazione.",
-      "Ha giocato vent’anni con una sola squadra, i Los Angeles Lakers.",
-      "«Black Mamba», numeri 8 e 24."]},
-    {"id": "id-jovanotti", "name": "Jovanotti", "clues": [
-      "È nato a Roma da una famiglia toscana, di Cortona.",
+    {"id": "id-kobe", "name": "Kobe Bryant", "category": "sport", "clues": [
+      "Il suo secondo nome era «Bean», fagiolo.",
+      "Da ragazzino tifava per il Milan.",
+      "Ha passato parte dell’infanzia in Italia, e parlava italiano.",
+      "Ha vinto un Oscar per un cortometraggio d’animazione, e il suo nome viene da una carne giapponese.",
+      "Vent’anni nei Los Angeles Lakers: «Black Mamba», numeri 8 e 24."]},
+    {"id": "id-jovanotti", "name": "Jovanotti", "category": "musica", "clues": [
       "Suo padre lavorava in Vaticano.",
-      "Ha cominciato come disc jockey.",
+      "Ha attraversato in bicicletta paesi interi, dalla Nuova Zelanda al Sudamerica.",
+      "La sua famiglia è toscana, di Cortona, e lui ha cominciato come disc jockey.",
       "Il suo nome d’arte nacque da un errore di stampa su un manifesto.",
       "Lorenzo Cherubini: «L’ombelico del mondo», «Bella», il Jova Beach Party."]},
-    {"id": "id-rihanna", "name": "Rihanna", "clues": [
+    {"id": "id-rihanna", "name": "Rihanna", "category": "musica", "clues": [
       "Da ragazza faceva parte di un corpo di cadetti militari.",
-      "È nata su un’isola dei Caraibi.",
-      "È diventata miliardaria con una linea di cosmetici.",
+      "È diventata miliardaria, ma non con il lavoro per cui è famosa.",
+      "È nata su un’isola dei Caraibi e ha una linea di cosmetici.",
       "Ha cantato all’intervallo del Super Bowl mentre era incinta.",
       "«Umbrella», «Diamonds», «We Found Love»."]}
   ]

@@ -22,7 +22,7 @@ public class PiuVotataEngine(GameState game, PiuVotataContent content, IReadOnly
             var valid = content.Questions.Where(q => q.Answers.Count > 0 && !string.IsNullOrWhiteSpace(q.Question));
             game.PiuVotata = new PiuVotataState
             {
-                TeamOrder = [.. game.Teams.Select(t => t.Id)],
+                TeamOrder = game.RotatedTeamOrder(PhaseKey.PiuVotata),
                 QuestionIds = [.. SeenHistory
                     .PreferUnseen(valid, q => SeenHistory.PiuVotata + q.Id, seen, game.RandomFor(PhaseKey.PiuVotata))
                     .Take(Math.Max(1, content.QuestionsPerGame))
@@ -57,6 +57,16 @@ public class PiuVotataEngine(GameState game, PiuVotataContent content, IReadOnly
 
     public string? CurrentTeamId =>
         IsComplete || S.Closed || S.TeamOrder.Count == 0 ? null : S.TeamOrder[S.TurnPos % S.TeamOrder.Count];
+
+    /// <summary>Le squadre a cui il conduttore può passare la mano adesso.</summary>
+    public List<string> SwitchableTeams => CurrentTeamId is { } cur ? [.. S.TeamOrder.Where(id => id != cur)] : [];
+
+    public bool SwitchTo(string teamId)
+    {
+        if (!SwitchableTeams.Contains(teamId)) return false;
+        S.TurnPos = S.TeamOrder.IndexOf(teamId);
+        return true;
+    }
 
     /// <summary>Punti di una posizione: con 5 risposte la prima vale 5, l’ultima 1.</summary>
     public int PointsFor(int rank) => CurrentQuestion is { } q ? Math.Max(1, q.Answers.Count - rank + 1) : 0;

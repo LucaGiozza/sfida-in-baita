@@ -76,7 +76,7 @@ else
                         }
                         @if (teamId is not null)
                         {
-                            <TurnBanner Team="TeamOf(teamId)" Text="@($"risposta {_engine.AnswerNumber} di {_engine.Content.AnswersPerTeam}")" />
+                            <TurnBanner Team="TeamOf(teamId)" Text="@($"risposta {_engine.AnswerNumber} di {_engine.Content.AnswersPerTeam}")" SwitchTeams="Switchable()" OnSwitch="SwitchTeam" />
                         }
                         else
                         {
@@ -181,6 +181,13 @@ else
     private string _query = "";
 
     protected override PhaseKey Phase => PhaseKey.Top100;
+
+    private IReadOnlyList<Team> Switchable() => [.. _engine!.SwitchableTeams.Select(TeamOf)];
+
+    private async Task SwitchTeam(string teamId)
+    {
+        if (_engine!.SwitchTo(teamId)) await SaveAsync();
+    }
 
     protected override async Task<string?> InitAsync()
     {

@@ -49,6 +49,28 @@ public class IntesaEngine(GameState game, IntesaContent content, IReadOnlySet<st
 
     public bool OutOfWords => S.Stage != TimedStage.Ready && S.CurrentWord is null;
 
+    /// <summary>
+    /// Le squadre che possono giocare al posto di quella di turno: solo prima che il turno cominci,
+    /// e solo quelle che in questo giro non hanno ancora giocato (così nessuna gioca due volte).
+    /// </summary>
+    public List<string> SwitchableTeams
+    {
+        get
+        {
+            if (IsComplete || S.Stage != TimedStage.Ready || S.CurrentWord is not null) return [];
+            var n = S.TeamOrder.Count;
+            return [.. S.TeamOrder.Skip(S.TeamPos % n + 1)];
+        }
+    }
+
+    public bool SwitchTo(string teamId)
+    {
+        if (!SwitchableTeams.Contains(teamId)) return false;
+        if (!GameState.SwapTurn(S.TeamOrder, S.TeamPos % S.TeamOrder.Count, teamId)) return false;
+        S.Current = new IntesaTeamResult { TeamId = CurrentTeamId ?? "" };
+        return true;
+    }
+
     public void Start()
     {
         if (IsComplete || S.Stage == TimedStage.TimeUp) return;

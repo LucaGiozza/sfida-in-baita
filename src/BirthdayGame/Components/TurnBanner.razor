@@ -8,10 +8,49 @@
         }
     </div>
     @ChildContent
+    @if (SwitchTeams is { Count: > 0 })
+    {
+        <button class="turn-change" @onclick="() => _open = true" aria-label="Cambia la squadra di turno">Cambia</button>
+    }
 </div>
+
+@if (_open && SwitchTeams is { Count: > 0 })
+{
+    <div class="modal-backdrop" @onclick="() => _open = false">
+        <div class="modal" role="dialog" aria-modal="true" @onclick:stopPropagation="true">
+            <h2>Chi gioca adesso?</h2>
+            <p>Cambia solo chi gioca in questo momento: nessuna squadra perde il turno.</p>
+            <div class="turn-choices">
+                @foreach (var team in SwitchTeams)
+                {
+                    var id = team.Id;
+                    <button class="btn btn-lg turn-choice" style="--team:@team.Color" @onclick="() => Pick(id)">
+                        <TeamAvatar Team="team" Size="sm" />
+                        <span>@team.Name</span>
+                    </button>
+                }
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" @onclick="() => _open = false">Annulla</button>
+            </div>
+        </div>
+    </div>
+}
 
 @code {
     [Parameter, EditorRequired] public Team Team { get; set; } = default!;
     [Parameter] public string? Text { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Le squadre a cui il conduttore può passare il turno adesso; vuoto o assente = nessun pulsante.</summary>
+    [Parameter] public IReadOnlyList<Team>? SwitchTeams { get; set; }
+    [Parameter] public EventCallback<string> OnSwitch { get; set; }
+
+    private bool _open;
+
+    private async Task Pick(string teamId)
+    {
+        _open = false;
+        await OnSwitch.InvokeAsync(teamId);
+    }
 }

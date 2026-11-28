@@ -28,7 +28,7 @@ else
             {
                 var team = TeamOf(teamId!);
                 <section class="stage stage-intro">
-                    <TurnBanner Team="team" Text="@IntroText" />
+                    <TurnBanner Team="team" Text="@IntroText" SwitchTeams="Switchable()" OnSwitch="SwitchTeam" />
                     <p class="intro-tip">Chi indovina si gira: la parola la vedono solo i due che suggeriscono, una parola a testa. Il passo non costa nulla; l’errore (parola derivata o troppo difficile) toglie un punto.</p>
                 </section>
             }
@@ -123,6 +123,13 @@ else
         $"{_engine!.Content.SecondsPerTeam} secondi" +
         (_engine.Content.MaxPasses > 0 ? $" · massimo {_engine.Content.MaxPasses} passo" : "") +
         $" · {_engine.Content.PointsPerWord} {(_engine.Content.PointsPerWord == 1 ? "punto" : "punti")} a parola";
+
+    private IReadOnlyList<Team> Switchable() => [.. _engine!.SwitchableTeams.Select(TeamOf)];
+
+    private async Task SwitchTeam(string teamId)
+    {
+        if (_engine!.SwitchTo(teamId)) await SaveAsync();
+    }
 
     protected override async Task<string?> InitAsync()
     {

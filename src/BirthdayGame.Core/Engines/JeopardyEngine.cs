@@ -77,6 +77,19 @@ public class JeopardyEngine(GameState game, JeopardyContent content, IReadOnlySe
 
     public string CurrentTeamId => S.TeamOrder[S.Turn % S.TeamOrder.Count];
 
+    /// <summary>Le squadre a cui il conduttore può passare il turno adesso (solo a tabellone, senza domande aperte).</summary>
+    public List<string> SwitchableTeams =>
+        OpenQuestion is null && !IsBoardComplete ? [.. S.TeamOrder.Where(id => id != CurrentTeamId)] : [];
+
+    /// <summary>Fa scegliere subito un’altra squadra; poi si prosegue in ordine da lei.</summary>
+    public bool SwitchTo(string teamId)
+    {
+        if (!SwitchableTeams.Contains(teamId)) return false;
+        var n = S.TeamOrder.Count;
+        S.Turn += ((S.TeamOrder.IndexOf(teamId) - S.Turn % n) + n) % n;
+        return true;
+    }
+
     public bool IsUsed(string questionId) => S.UsedQuestionIds.Contains(questionId);
 
     public int RemainingCount => S.BoardQuestionIds.Count(id => !IsUsed(id));

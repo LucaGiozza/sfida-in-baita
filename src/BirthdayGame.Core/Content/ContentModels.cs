@@ -163,6 +163,9 @@ public class IdentikitCharacter
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";
 
+    /// <summary>Tipo di personaggio (sport, musica, cinema, tv...): serve a non farne uscire due uguali di fila.</summary>
+    public string Category { get; set; } = "";
+
     /// <summary>Gli indizi dal più vago al più facile: con il primo si prendono più punti.</summary>
     public List<string> Clues { get; set; } = [];
 }

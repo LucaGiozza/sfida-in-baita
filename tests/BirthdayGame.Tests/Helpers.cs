@@ -31,6 +31,17 @@ public static class H
         return dir?.FullName ?? throw new InvalidOperationException("Cartella della soluzione non trovata");
     }
 
+    /// <summary>
+    /// Partita in cui la prima squadra è da sola in fondo alla classifica: così comincia lei
+    /// (regola «parte chi è più indietro») e l’ordine dei turni è quello di inserimento.
+    /// </summary>
+    public static GameState NewGameT1Last(int teams, int seed = 12345)
+    {
+        var g = NewGame(teams, seed);
+        foreach (var t in g.Teams.Skip(1)) g.AwardSteps(t.Id, 1, null, "vantaggio di partenza");
+        return g;
+    }
+
     public static string Wwwroot => Path.Combine(RepoRoot(), "src", "BirthdayGame", "wwwroot");
 
     public static T Load<T>(string file, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> type)
