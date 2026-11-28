@@ -44,7 +44,11 @@
         var i = 0;
         foreach (var team in group)
         {
-            var shift = (i - (count - 1) / 2.0) * 30;
+            // Più pedine sulla stessa casella si aprono a ventaglio. Vicino ai bordi del tabellone
+            // il ventaglio si apre verso l'interno, così nessuna pedina esce e viene tagliata.
+            var shift = p.X < 12 ? i * 30
+                : p.X > 88 ? -(count - 1 - i) * 30
+                : (i - (count - 1) / 2.0) * 30;
             i++;
             <div class="pawn @(team.Id == HighlightTeamId ? "pawn-on" : "")" @key="team.Id"
                  style="left:@Fmt.Pct(p.X / 100);top:@Fmt.Pct(p.Y / 100);--shift:@Fmt.Inv(shift)px;--team:@team.Color"
@@ -73,7 +77,8 @@
         var row = (n - 1) / Cols;
         var c = (n - 1) % Cols;
         var col = row % 2 == 0 ? c : Cols - 1 - c;
-        return (14 + col * (81.0 / (Cols - 1)), 88 - row * (74.0 / (Rows - 1)));
+        // la fila più alta sta al 21% dell'altezza: sopra deve restare spazio per le pedine
+        return (14 + col * (81.0 / (Cols - 1)), 88 - row * (67.0 / (Rows - 1)));
     }
 
     private string Line => string.Join(" ", Enumerable.Range(0, Content.Length + 1)

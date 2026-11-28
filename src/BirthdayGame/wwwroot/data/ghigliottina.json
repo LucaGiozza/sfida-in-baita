@@ -114,6 +114,36 @@
         {"options": ["Cugine", "Sorelle"], "correct": 1, "explanation": "«Tre sorelle», dramma di Čechov"},
         {"options": ["Formula", "Ricetta"], "correct": 0, "explanation": "Formula 3"}
       ]
+    },
+    {
+      "id": "gh-lucido", "answer": "Lucido",
+      "pairs": [
+        {"options": ["Cartone", "Carta"], "correct": 1, "explanation": "Carta da lucido"},
+        {"options": ["Legno", "Ferro"], "correct": 0, "explanation": "Lucido per il legno"},
+        {"options": ["Incubo", "Sogno"], "correct": 1, "explanation": "Sogno lucido"},
+        {"options": ["Causa", "Effetto"], "correct": 1, "explanation": "Effetto lucido"},
+        {"options": ["Scarpe", "Calze"], "correct": 0, "explanation": "Lucido per le scarpe"}
+      ]
+    },
+    {
+      "id": "gh-fuoco", "answer": "Fuoco",
+      "pairs": [
+        {"options": ["Parente", "Amico"], "correct": 1, "explanation": "Fuoco amico"},
+        {"options": ["Lingua", "Dente"], "correct": 0, "explanation": "Lingua di fuoco"},
+        {"options": ["Lento", "Calmo"], "correct": 0, "explanation": "Cuocere a fuoco lento"},
+        {"options": ["Paglia", "Fieno"], "correct": 0, "explanation": "Fuoco di paglia"},
+        {"options": ["Pesce", "Carne"], "correct": 1, "explanation": "Mettere troppa carne al fuoco"}
+      ]
+    },
+    {
+      "id": "gh-superiore", "answer": "Superiore",
+      "pairs": [
+        {"options": ["Avversario", "Compagno"], "correct": 0, "explanation": "Un avversario superiore"},
+        {"options": ["Diretto", "Curvo"], "correct": 0, "explanation": "Il superiore diretto, al lavoro"},
+        {"options": ["Spumante", "Chianti"], "correct": 1, "explanation": "Chianti Superiore, il vino"},
+        {"options": ["Castello", "Convento"], "correct": 1, "explanation": "Il superiore del convento"},
+        {"options": ["Aspettative", "Abitudini"], "correct": 0, "explanation": "Superiore alle aspettative"}
+      ]
     }
   ]
 }

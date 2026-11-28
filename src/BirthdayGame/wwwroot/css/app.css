@@ -4652,3 +4652,10 @@ aside.where-detail p {
     background: var(--violet-hi);
     border-radius: 99px;
 }
+
+/* Elenco dei giochi: il tocco seleziona, il pulsante in basso fa entrare */
+.phase-item.phase-next {
+    border-style: solid;
+    border-color: var(--violet-hi);
+    box-shadow: 0 0 0 2px rgba(164, 105, 255, 0.35), 0 0 22px -6px var(--violet-hi);
+}

@@ -18,6 +18,8 @@ else
 {
     var g = Game.Game;
     var next = g.NextPhase();
+    // Gioco selezionato nell'elenco: se il conduttore non ne ha scelto uno, è il prossimo da giocare
+    PhaseKey? selected = _selected is { } chosen && g.Phases.Contains(chosen) ? chosen : next;
     var special = _moving ? null : _path!.CurrentSpecial;
     var pending = _moving || special is not null ? (PhaseKey?)null : _path!.PendingPhases.Cast<PhaseKey?>().FirstOrDefault();
     var summit = !_moving && special is null && pending is null && g.SummitReached;
@@ -121,23 +123,15 @@ else
                         {
                             var info = Phases.Get(key);
                             var status = g.StatusOf(key);
+                            var canReplay = _path.CanReplay(key);
+                            // Il tocco seleziona soltanto: nel gioco si entra con il pulsante grande in basso
                             <li @key="key">
-                                @if (_path.CanReplay(key))
-                                {
-                                    <button class="phase-item phase-replay" @onclick="() => _replay = key">
-                                        <span class="phase-icon" aria-hidden="true">@info.Icon</span>
-                                        <span class="phase-text"><strong>@info.Title</strong></span>
-                                        <span class="phase-status">Rigioca</span>
-                                    </button>
-                                }
-                                else
-                                {
-                                    <a class="phase-item phase-@status.ToString().ToLowerInvariant() @(key == next ? "phase-next" : "")" href="@info.Route">
-                                        <span class="phase-icon" aria-hidden="true">@info.Icon</span>
-                                        <span class="phase-text"><strong>@info.Title</strong></span>
-                                        <span class="phase-status">@StatusLabel(key, status)</span>
-                                    </a>
-                                }
+                                <button class="phase-item @(canReplay ? "phase-replay" : $"phase-{status.ToString().ToLowerInvariant()}") @(key == selected ? "phase-next" : "")"
+                                        aria-pressed="@(key == selected ? "true" : "false")" @onclick="() => _selected = key">
+                                    <span class="phase-icon" aria-hidden="true">@info.Icon</span>
+                                    <span class="phase-text"><strong>@info.Title</strong></span>
+                                    <span class="phase-status">@(canReplay ? "Rigioca" : StatusLabel(key, status))</span>
+                                </button>
                             </li>
                         }
                     </ol>
@@ -200,16 +194,23 @@ else
                     {
                         <button class="btn btn-ghost btn-lg" @onclick="() => _confirmLap = true">Nuovo giro di giochi</button>
                     }
-                    @if (next is { } n)
-                    {
-                        var info = Phases.Get(n);
-                        <button class="btn btn-primary btn-lg" @onclick="() => Nav.NavigateTo(info.Route)">
-                            @(g.StatusOf(n) == PhaseStatus.InCorso ? "Continua" : "Gioca"): @info.Title
-                        </button>
-                    }
-                    else
+                    @if (next is null)
                     {
                         <button class="btn btn-gold btn-lg" @onclick='() => Nav.NavigateTo("classifica")'>Proclama i vincitori</button>
+                    }
+                    @if (selected is { } n)
+                    {
+                        var info = Phases.Get(n);
+                        @if (_path!.CanReplay(n))
+                        {
+                            <button class="btn btn-primary btn-lg" @onclick="() => _replay = n">Rigioca: @info.Title</button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-primary btn-lg" @onclick="() => Nav.NavigateTo(info.Route)">
+                                @(g.StatusOf(n) == PhaseStatus.InCorso ? "Continua" : "Gioca"): @info.Title
+                            </button>
+                        }
                     }
                 </div>
             }
@@ -232,6 +233,7 @@ else
     private bool _moving;
     private bool _confirmLap;
     private PhaseKey? _replay;
+    private PhaseKey? _selected;
     private string? _error;
 
     protected override async Task OnInitializedAsync()
